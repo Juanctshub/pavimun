@@ -24,8 +24,10 @@ const VIDEO = `${BASE}/expediente-1959.mp4`;
 const POSTER = `${BASE}/expediente-1959-poster.jpg`;
 const MUSICA = `${BASE}/noche-oscura.mp3`;
 const MUSIC_VOLUME = 0.65;
-/** La música sube despacio mientras la carta aparece. */
-const MUSIC_FADE_MS = 9000;
+/** Volumen con el que entra la música desde el inicio de la cinta. */
+const MUSIC_START_VOLUME = 0.45;
+/** La música sube suave hasta su volumen final. */
+const MUSIC_FADE_MS = 4000;
 
 
 
@@ -96,23 +98,22 @@ function Nieve({ cantidad = 18 }: { cantidad?: number }) {
 // ---------------------------------------------------------------- arranque
 
 /**
- * Pantalla de carga: la cinta arranca sola, con su audio original.
- * Si el navegador bloquea el autoplay con sonido, el video corre igual (mudo)
- * y el primer toque en cualquier parte activa el sonido y la música.
- * No hay botón de saltar: al terminar la cinta pasa sola al umbral y a la carta.
+ * Pantalla de carga: la cinta arranca sola y la música suena desde el inicio.
+ * Si el navegador bloquea el autoplay con sonido, el primer toque en cualquier
+ * parte lo activa (sin mostrar botón ni aviso).
+ * Al terminar la cinta pasa sola al umbral y a la carta.
  */
 function GateTension({
   onOpen,
-  onPreparar,
+  onEmpezar,
   reducir,
 }: {
   onOpen: () => void;
-  onPreparar: () => void;
+  onEmpezar: () => void;
   reducir: boolean;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [tiempo, setTiempo] = useState(0);
-  const [silenciado, setSilenciado] = useState(false);
   const abiertoRef = useRef(false);
 
   const abrirExpediente = useCallback(() => {
@@ -129,56 +130,27 @@ function GateTension({
     }
     const v = videoRef.current;
     if (!v) return;
-    let cancelado = false;
-
-    // 1) Intentar autoplay con sonido (la música arranca en silencio, lista para subir).
-    v.muted = false;
-    v.volume = 1;
+    v.muted = true;
     v.currentTime = 0;
-    void v
-      .play()
-      .then(() => {
-        if (cancelado) return;
-        if (v.muted) {
-          setSilenciado(true);
-          return;
-        }
-        onPreparar();
-      })
-      .catch(() => {
-        if (cancelado) return;
-        // 2) Si el navegador lo bloquea, la cinta corre muda y se avisa.
-        v.muted = true;
-        setSilenciado(true);
-        void v.play().catch(() => undefined);
-      });
-
+    void v.play().catch(() => undefined);
+    // La música intenta sonar de una desde el primer segundo.
+    onEmpezar();
     return () => {
-      cancelado = true;
       v.pause();
     };
-  }, [reducir, abrirExpediente, onPreparar]);
+  }, [reducir, abrirExpediente, onEmpezar]);
 
   // Red de seguridad: si la cinta no carga o no arranca, se abre el expediente igual.
   useEffect(() => {
     if (reducir) return;
-    const id = window.setTimeout(abrirExpediente, 33000);
+    const id = window.setTimeout(abrirExpediente, 16000);
     return () => window.clearTimeout(id);
   }, [reducir, abrirExpediente]);
 
-  // Primer toque en cualquier parte: activa el sonido del video y prepara la música.
+  // Si el navegador bloqueó el sonido, el primer toque en cualquier parte lo activa.
   useEffect(() => {
     if (reducir) return;
-    const activar = () => {
-      const v = videoRef.current;
-      if (v && v.muted) {
-        v.muted = false;
-        v.volume = 1;
-        void v.play().catch(() => undefined);
-        setSilenciado(false);
-      }
-      onPreparar();
-    };
+    const activar = () => onEmpezar();
     const opts = { passive: true } as const;
     window.addEventListener('pointerdown', activar, opts);
     window.addEventListener('keydown', activar, opts);
@@ -188,7 +160,7 @@ function GateTension({
       window.removeEventListener('keydown', activar);
       window.removeEventListener('touchstart', activar);
     };
-  }, [reducir, onPreparar]);
+  }, [reducir, onEmpezar]);
 
   const alTiempo = useCallback(() => {
     const v = videoRef.current;
@@ -245,6 +217,8 @@ function GateTension({
               ref={videoRef}
               src={VIDEO}
               poster={POSTER}
+              muted
+              autoPlay={!reducir}
               playsInline
               preload="auto"
               controls={false}
@@ -252,7 +226,7 @@ function GateTension({
               onTimeUpdate={alTiempo}
               onEnded={abrirExpediente}
               onError={abrirExpediente}
-              aria-label="Grabación recuperada del expediente: dos personas bajo luz verde en una tienda"
+              aria-label="Grabación recuperada del expediente: expedicionarios caminando en la nieve hacia la ladera 1079"
               className="cinta-inestable block aspect-video w-full bg-black object-cover"
             />
             <div
@@ -301,15 +275,6 @@ function GateTension({
         </div>
       </div>
 
-      {/* Si el navegador bloqueó el sonido, cualquier toque lo activa. */}
-      {silenciado && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(1.75rem+env(safe-area-inset-bottom))] z-20 flex justify-center px-4">
-          <p className="inline-flex items-center gap-2 border border-[#b8a77c]/40 bg-black/75 px-4 py-2.5 font-mono text-[9px] tracking-[0.2em] text-[#e0b84c] backdrop-blur">
-            <Volume2 className="h-3.5 w-3.5" aria-hidden />
-            TOCA LA PANTALLA PARA OÍR LA CINTA
-          </p>
-        </div>
-      )}
     </div>
   );
 }
@@ -816,35 +781,19 @@ export default function CartaInvestigacion({
     [detenerFade],
   );
 
-  // La música arranca en silencio junto a la cinta (desbloqueada por el clic de reproducir).
-  const prepararMusica = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio || !audio.paused) return;
-    audio.volume = 0;
-    audio.currentTime = 0;
-    void audio
-      .play()
-      .then(() => {
-        audioOk.current = true;
-      })
-      .catch(() => {
-        audioOk.current = false;
-      });
-  }, []);
-
-  // Sube la música poco a poco; si ya está subiendo, no reinicia el fundido.
+  // La música suena desde el inicio de la cinta y sube suave hasta su volumen final.
   const empezarMusica = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
     if (audioOk.current && !audio.paused) {
-      if (fadeRef.current === null && audio.volume < 0.05) {
+      if (fadeRef.current === null && audio.volume < MUSIC_VOLUME - 0.02) {
         fadeTo(audio, MUSIC_VOLUME, MUSIC_FADE_MS);
       }
       setMusicOn(true);
       return;
     }
-    audio.volume = 0;
     audio.currentTime = 0;
+    audio.volume = MUSIC_START_VOLUME;
     void audio
       .play()
       .then(() => {
@@ -957,7 +906,7 @@ export default function CartaInvestigacion({
     if (!audio) return;
     if (audio.paused) {
       if (!audioOk.current) {
-        audio.volume = 0;
+        audio.volume = MUSIC_START_VOLUME;
         audio.currentTime = 0;
       }
       void audio
@@ -1005,7 +954,7 @@ export default function CartaInvestigacion({
             abierta ? 'pointer-events-none opacity-0' : 'opacity-100'
           }`}
         >
-          <GateTension onOpen={abrir} onPreparar={prepararMusica} reducir={reducir} />
+          <GateTension onOpen={abrir} onEmpezar={empezarMusica} reducir={reducir} />
         </div>
       )}
 
