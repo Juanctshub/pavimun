@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowDown,
-  Building2,
   CalendarDays,
   Check,
   ChevronRight,
@@ -11,8 +10,6 @@ import {
   Lock,
   MapPin,
   Megaphone,
-  MessageCircle,
-  Vote,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -267,119 +264,121 @@ function Amenaza() {
     <section
       id="amenaza"
       aria-labelledby="t-amenaza"
-      className="relative scroll-mt-16 bg-[#fafaf7] px-5 py-14 sm:px-8 sm:py-24"
+      className="oea-paper relative scroll-mt-16 overflow-hidden bg-[#f2ecdf] px-5 py-14 text-[#101322] sm:px-8 sm:py-20 lg:py-24"
     >
-      <div className="mx-auto w-full max-w-[46rem]">
-        <div className="flex items-start justify-between gap-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-pavi-navy/70">
+      <div className="relative mx-auto w-full max-w-[72rem]">
+        <div className="flex items-end justify-between gap-4 border-b-2 border-[#101322] pb-2.5">
+          <span className="font-mono text-[10px] font-black uppercase tracking-[0.2em]">
             01 · La amenaza
-          </p>
-          <span className="inline-block -rotate-2 bg-[#b3261e] px-2 py-1 font-mono text-[8.5px] font-black uppercase tracking-[0.14em] text-[#f8f5ec] shadow-[2px_2px_0_#1a2164] sm:text-[9px] sm:tracking-[0.16em]">
+          </span>
+          <span className="inline-block -rotate-1 bg-[#c1121f] px-2.5 py-1 font-mono text-[9px] font-black uppercase tracking-[0.14em] text-[#fbf8f0] shadow-[2px_2px_0_#101322]">
             La calle responde
           </span>
         </div>
 
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-1.5"
-          style={{ background: 'repeating-linear-gradient(90deg, #b3261e 0 24px, #f5d50f 24px 48px)' }}
-        />
-
-        <h2
-          id="t-amenaza"
-          className="mt-4 text-[clamp(1.85rem,8vw,3rem)] font-black uppercase leading-[1.02] tracking-[-0.025em] text-pavi-navy [text-wrap:balance]"
-        >
-          El voto no se manipula <span className="text-[#b3261e]">solo.</span>
-        </h2>
-
-        <p className="mt-5 text-[15px] leading-[1.8] text-[#3f4652] sm:text-[17px]">
-          <span className="sm:hidden">
-            Desinformación y presión institucional pueden torcer una elección antes del último conteo.
-            Su tarea: detectarlo y responder.
-          </span>
-          <span className="hidden sm:inline">
-            Desinformación, campañas coordinadas, presión institucional y fallas de observación pueden
-            torcer una elección antes de que se cuente el último voto. La amenaza no siempre entra por
-            la puerta de las urnas: entra por los datos, las narrativas y las instituciones.
-          </span>
-        </p>
-
-        <ul className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {EJES.map(({ Icono, titulo, texto }) => (
-            <li
-              key={titulo}
-              className="rounded-xl border-2 border-pavi-navy bg-white p-4 shadow-[5px_5px_0_#1a2164]"
+        <div className="mt-6 grid gap-9 lg:grid-cols-12 lg:items-start lg:gap-12">
+          <div className="lg:col-span-7">
+            <h2
+              id="t-amenaza"
+              className="font-serif text-[clamp(2.5rem,10vw,4.8rem)] font-black leading-[0.95] tracking-[-0.035em] text-[#101322] [text-wrap:balance]"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#b3261e] text-white">
-                <Icono className="h-5 w-5" aria-hidden />
+              El voto no se manipula <span className="italic text-[#c1121f]">solo.</span>
+            </h2>
+
+            <p className="mt-6 text-[15.5px] leading-[1.75] text-[#2f2c28] first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-[3.8rem] first-letter:font-black first-letter:leading-[0.78] first-letter:text-[#c1121f] sm:text-[17px]">
+              <span className="sm:hidden">
+                Desinformación y presión institucional pueden torcer una elección antes del último
+                conteo. Su tarea: detectarlo y responder.
               </span>
-              <p className="mt-3 text-[13.5px] font-black uppercase leading-tight tracking-tight text-pavi-navy">
+              <span className="hidden sm:inline">
+                Desinformación, campañas coordinadas, presión institucional y fallas de observación
+                pueden torcer una elección antes de que se cuente el último voto. La amenaza no
+                siempre entra por la puerta de las urnas: entra por los datos, las narrativas y las
+                instituciones.
+              </span>
+            </p>
+
+            <p className="mt-7 flex items-center gap-3 font-serif text-[21px] font-bold italic leading-snug text-[#101322] sm:text-[25px]">
+              <span aria-hidden className="h-[3px] w-8 shrink-0 bg-[#c1121f]" />
+              Por eso pensamos en usted.
+            </p>
+          </div>
+
+          <div className="lg:col-span-5">
+            <figure className="relative mx-auto max-w-md rotate-[-1.2deg] border-2 border-[#101322] bg-[#fbf8f0] p-5 pt-7 shadow-[7px_7px_0_#c1121f] sm:p-6 sm:pt-8">
+              <span
+                aria-hidden
+                className="absolute -top-4 left-1/2 h-7 w-28 -translate-x-1/2 -rotate-2 bg-[#d8c79c]/80 shadow-sm"
+              />
+              <div className="flex items-start justify-between gap-3 border-b-2 border-[#101322] pb-3">
+                <div>
+                  <p className="font-mono text-[9px] font-black uppercase tracking-[0.18em] text-[#c1121f]">
+                    Acta de verificación
+                  </p>
+                  <p className="mt-1 font-serif text-[22px] font-black leading-tight text-[#101322]">
+                    Lo que sostiene una elección.
+                  </p>
+                </div>
+                <span
+                  aria-hidden
+                  className="shrink-0 -rotate-[8deg] rounded-full border-[3px] border-[#c1121f] px-2 py-1 text-center font-mono text-[8px] font-black uppercase leading-tight tracking-[0.1em] text-[#c1121f] sm:text-[9px]"
+                >
+                  Bajo
+                  <br />
+                  alerta
+                </span>
+              </div>
+              <ul>
+                {filas.map((fila) => (
+                  <li
+                    key={fila.texto}
+                    className="flex items-center justify-between gap-3 border-b border-[#101322]/15 py-3 last:border-b-0"
+                  >
+                    <span className="flex items-center gap-2.5 text-[13px] font-bold text-[#101322] sm:text-[13.5px]">
+                      <span
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center border-2 ${
+                          fila.mal
+                            ? 'border-[#c1121f] bg-[#c1121f] text-[#fbf8f0]'
+                            : 'border-[#101322] text-[#101322]'
+                        }`}
+                      >
+                        <Check className="h-3 w-3" aria-hidden />
+                      </span>
+                      {fila.texto}
+                    </span>
+                    <span
+                      className={`shrink-0 font-mono text-[8.5px] font-black uppercase tracking-[0.08em] ${
+                        fila.mal ? 'text-[#c1121f]' : 'text-[#1f7058]'
+                      }`}
+                    >
+                      {fila.estado}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <figcaption className="mt-4 border-t border-[#101322]/20 pt-3 font-mono text-[9px] uppercase tracking-[0.12em] text-[#57534e]">
+                La integridad electoral se defiende en cada eslabón.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <ul className="mt-12 grid grid-cols-1 gap-6 border-y-2 border-[#101322] py-6 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[#101322]/25 sm:py-7">
+          {EJES.map(({ Icono, titulo, texto }, i) => (
+            <li key={titulo} className="sm:px-5 sm:first:pl-0 sm:last:pr-0">
+              <div className="flex items-center justify-between gap-3">
+                <span className="font-serif text-[2.1rem] font-black italic leading-none text-[#c1121f]">
+                  0{i + 1}
+                </span>
+                <Icono className="h-5 w-5 text-[#101322]" aria-hidden />
+              </div>
+              <p className="mt-3 text-[13.5px] font-black uppercase leading-tight tracking-tight text-[#101322]">
                 {titulo}
               </p>
-              <p className="mt-1.5 text-[12.5px] leading-relaxed text-pavi-muted">{texto}</p>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[#4a453e]">{texto}</p>
             </li>
           ))}
         </ul>
-
-        <figure className="relative mt-8 overflow-hidden rounded-2xl border border-pavi-navy/15 bg-[#f4f0e6] p-5 shadow-[0_18px_44px_rgba(11,16,51,.08)] sm:p-6">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 opacity-[0.05]"
-            style={{
-              backgroundImage:
-                'linear-gradient(#1a2164 1px, transparent 1px), linear-gradient(90deg, #1a2164 1px, transparent 1px)',
-              backgroundSize: '32px 32px',
-            }}
-          />
-          <div className="relative flex items-start justify-between gap-3">
-            <div>
-              <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-pavi-navy/70">
-                Acta de verificación
-              </p>
-              <p className="mt-1 text-[17px] font-black tracking-tight text-pavi-navy sm:text-[19px]">
-                Lo que sostiene una elección.
-              </p>
-            </div>
-            <span
-              aria-hidden
-              className="shrink-0 -rotate-[5deg] rounded-full border-2 border-[#b3261e]/70 px-2.5 py-1 font-mono text-[8px] font-black uppercase leading-tight tracking-[0.12em] text-[#b3261e]"
-            >
-              Bajo
-              <br />
-              alerta
-            </span>
-          </div>
-          <ul className="relative mt-5 space-y-2">
-            {filas.map((fila) => (
-              <li
-                key={fila.texto}
-                className="flex items-center justify-between gap-3 border-b border-pavi-navy/10 pb-2 last:border-b-0 last:pb-0"
-              >
-                <span className="flex items-center gap-2 text-[12.5px] font-semibold text-pavi-ink sm:text-[13px]">
-                  <span
-                    className={`h-2 w-2 rounded-full ${fila.mal ? 'bg-[#b3261e]' : 'bg-pavi-green'}`}
-                    aria-hidden
-                  />
-                  {fila.texto}
-                </span>
-                <span
-                  className={`shrink-0 font-mono text-[8.5px] font-bold uppercase tracking-[0.1em] ${
-                    fila.mal ? 'text-[#b3261e]' : 'text-pavi-green'
-                  }`}
-                >
-                  {fila.estado}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <figcaption className="relative mt-4 font-mono text-[9px] uppercase tracking-[0.15em] text-pavi-muted">
-            La integridad electoral se defiende en cada eslabón.
-          </figcaption>
-        </figure>
-
-        <p className="mt-7 text-[15px] font-bold leading-[1.6] text-pavi-green sm:text-[17px]">
-          Por eso pensamos en usted.
-        </p>
       </div>
     </section>
   );
@@ -389,102 +388,119 @@ function Comision() {
   return (
     <section
       aria-labelledby="t-comision"
-      className="relative overflow-hidden bg-[#0b1236] px-5 py-14 text-[#f1ead9] sm:px-8 sm:py-24"
+      className="relative overflow-hidden bg-[#0b0b12] px-5 py-14 text-[#f2ecdf] sm:px-8 sm:py-20 lg:py-24"
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1.5"
-        style={{ background: 'repeating-linear-gradient(90deg, #b3261e 0 24px, #f5d50f 24px 48px)' }}
-      />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse at 88% 0%, rgba(31,112,88,.36) 0%, rgba(11,18,54,0) 55%), radial-gradient(ellipse at 0% 100%, rgba(179,38,30,.50) 0%, rgba(11,18,54,0) 55%)',
+            'radial-gradient(ellipse at 8% 100%, rgba(193,18,31,.50) 0%, rgba(11,11,18,0) 55%), radial-gradient(ellipse at 95% 0%, rgba(245,213,15,.10) 0%, rgba(11,11,18,0) 45%)',
         }}
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+        className="pointer-events-none absolute inset-0 opacity-[0.07]"
         style={{
           backgroundImage:
             'linear-gradient(#ffffff 1px, transparent 1px), linear-gradient(90deg, #ffffff 1px, transparent 1px)',
-          backgroundSize: '52px 52px',
+          backgroundSize: '56px 56px',
         }}
       />
-      <Boleta className="pointer-events-none absolute -right-16 bottom-4 hidden w-[19rem] rotate-[8deg] opacity-[0.12] lg:block" />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -top-10 right-[-2rem] select-none text-[28vw] font-black leading-none tracking-[-0.08em] text-transparent opacity-[0.12] lg:text-[20rem]"
+        style={{ WebkitTextStroke: '2px #f2ecdf' }}
+      >
+        OEA
+      </span>
+      <Boleta className="pointer-events-none absolute -left-20 bottom-[-3rem] hidden w-[20rem] rotate-[-10deg] opacity-[0.10] lg:block" />
 
-      <div className="relative mx-auto w-full max-w-[46rem]">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.26em] text-[#f5d50f]">
-          02 · El comité
-        </p>
-        <h2
-          id="t-comision"
-          className="mt-4 text-[clamp(1.85rem,8vw,2.9rem)] font-black uppercase leading-[1.02] tracking-[-0.025em]"
-        >
-          Comité <span className="text-[#ff8a7a]">OEA.</span>
-        </h2>
-        <p className="mt-5 text-[15px] leading-[1.8] text-[#cfd6e6] sm:text-[17px]">
-          <span className="sm:hidden">
-            Tres días para analizar cómo se manipulan los procesos electorales y cómo defenderlos.
+      <div className="relative mx-auto w-full max-w-[72rem]">
+        <div className="flex items-end justify-between gap-4 border-b-2 border-[#f2ecdf]/80 pb-2.5">
+          <span className="font-mono text-[10px] font-black uppercase tracking-[0.2em] text-[#f5d50f]">
+            02 · El comité
           </span>
-          <span className="hidden sm:inline">
-            Durante tres días, la mesa analiza cómo se manipulan y vulneran los procesos electorales en
-            el continente: desinformación, observación, actores externos y respuestas institucionales.
-            La Carta Democrática Interamericana es el marco de referencia.
+          <span className="hidden font-serif text-[15px] italic text-[#f2ecdf]/70 sm:inline">
+            Tres días de trabajo
           </span>
-        </p>
+        </div>
 
-        <ol className="mt-8 space-y-3">
-          {[
-            {
-              n: '01',
-              t: 'Desinformación y campañas coordinadas',
-              d: 'Detectar operaciones que alteran la percepción pública antes y después del voto.',
-            },
-            {
-              n: '02',
-              t: 'Observación y garantías electorales',
-              d: 'Evaluar misiones de observación, actas y condiciones reales de competencia.',
-            },
-            {
-              n: '03',
-              t: 'Institucionalidad democrática',
-              d: 'Qué hacer cuando las reglas, los árbitros o los resultados son cuestionados.',
-            },
-          ].map((item) => (
-            <li
-              key={item.n}
-              className="flex items-start gap-4 border-l-4 border-[#b3261e] bg-white/[0.05] p-4 sm:p-5"
+        <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-5">
+            <h2
+              id="t-comision"
+              className="text-[clamp(2.5rem,10vw,4.6rem)] font-black uppercase leading-[0.9] tracking-[-0.04em] text-[#f2ecdf]"
             >
-              <span className="font-mono text-[11px] font-black tracking-[0.16em] text-[#f5d50f]">
-                {item.n}
+              Comité <span className="block text-[#ff6b5e]">OEA.</span>
+            </h2>
+            <p className="mt-6 text-[15px] leading-[1.8] text-[#cfc8ba] sm:text-[16.5px]">
+              <span className="sm:hidden">
+                Tres días para analizar cómo se manipulan los procesos electorales y cómo
+                defenderlos.
               </span>
-              <div>
-                <p className="text-[14px] font-black uppercase leading-tight tracking-tight text-white sm:text-[15.5px]">
-                  {item.t}
-                </p>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-[#b9c4da] sm:text-[13.5px]">
-                  {item.d}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
+              <span className="hidden sm:inline">
+                Durante tres días, la mesa analiza cómo se manipulan y vulneran los procesos
+                electorales en el continente: desinformación, observación, actores externos y
+                respuestas institucionales. La Carta Democrática Interamericana es el marco de
+                referencia.
+              </span>
+            </p>
+          </div>
 
-        <div className="relative mt-8 overflow-hidden border border-[#f5d50f]/40 bg-white/[0.04] p-5 sm:p-6">
-          <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-[#b3261e]" />
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-[#f5d50f]">
-            La pregunta de la mesa
-          </p>
-          <p className="mt-3 text-[19px] font-extrabold leading-snug tracking-tight text-white sm:text-[22px]">
-            ¿Cómo debe responder la comunidad interamericana cuando un proceso electoral es manipulado
-            o vulnerado?
-          </p>
-          <p className="mt-4 hidden font-mono text-[9.5px] tracking-[0.12em] text-[#9fb0d0] sm:block">
-            DESINFORMACIÓN · OBSERVACIÓN · INSTITUCIONES · SOBERANÍA
-          </p>
+          <ol className="lg:col-span-7 lg:pt-2">
+            {[
+              {
+                t: 'Desinformación y campañas coordinadas',
+                d: 'Detectar operaciones que alteran la percepción pública antes y después del voto.',
+              },
+              {
+                t: 'Observación y garantías electorales',
+                d: 'Evaluar misiones de observación, actas y condiciones reales de competencia.',
+              },
+              {
+                t: 'Institucionalidad democrática',
+                d: 'Qué hacer cuando las reglas, los árbitros o los resultados son cuestionados.',
+              },
+            ].map((item, i) => (
+              <li
+                key={item.t}
+                className="grid grid-cols-[2.6rem_1fr] gap-4 border-t border-[#f2ecdf]/20 py-4 last:border-b last:border-[#f2ecdf]/20 sm:grid-cols-[3.2rem_1fr] sm:gap-6 sm:py-5"
+              >
+                <span className="font-serif text-[2rem] font-black italic leading-none text-[#f5d50f] sm:text-[2.4rem]">
+                  0{i + 1}
+                </span>
+                <div>
+                  <p className="text-[15px] font-black uppercase leading-tight tracking-tight text-white sm:text-[17px]">
+                    {item.t}
+                  </p>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-[#c9c2b2] sm:text-[14px]">
+                    {item.d}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        {/* Cartel de protesta */}
+        <div className="relative mx-auto mt-12 max-w-3xl sm:mt-14">
+          <div
+            aria-hidden
+            className="absolute left-1/2 top-0 h-6 w-24 -translate-x-1/2 -translate-y-1/2 -rotate-2 bg-[#d8c79c]/80"
+          />
+          <div className="relative rotate-[-0.8deg] border-2 border-[#101322] bg-[#f2ecdf] px-5 py-7 text-[#101322] shadow-[9px_9px_0_#c1121f] sm:rotate-[-1.2deg] sm:px-10 sm:py-9">
+            <p className="font-mono text-[9.5px] font-black uppercase tracking-[0.18em] text-[#c1121f]">
+              La pregunta de la mesa
+            </p>
+            <p className="mt-3 font-serif text-[clamp(1.45rem,5vw,2.4rem)] font-black leading-[1.08] tracking-[-0.02em] text-[#101322]">
+              ¿Cómo debe responder la comunidad interamericana cuando un proceso electoral es
+              manipulado o vulnerado?
+            </p>
+            <p className="mt-4 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#57534e]">
+              Desinformación · Observación · Instituciones · Soberanía
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -501,81 +517,80 @@ function Invitacion({ data }: { data: Invitacion }) {
     <section
       id="invitacion"
       aria-labelledby="t-invitacion"
-      className="relative scroll-mt-16 bg-[#fafaf7] px-5 py-14 sm:px-8 sm:py-24"
+      className="oea-paper relative scroll-mt-16 overflow-hidden bg-[#f2ecdf] px-4 py-14 sm:px-8 sm:py-20 lg:py-24"
     >
-      <div className="mx-auto w-full max-w-[46rem]">
-        <article className="relative overflow-hidden rounded-2xl border border-pavi-navy/15 bg-white p-5 shadow-[0_28px_70px_rgba(11,16,51,.10)] sm:p-10">
-          <span
-            aria-hidden
-            className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-pavi-navy via-[#b3261e] to-pavi-yellow"
-          />
-          <span
-            aria-hidden
-            className="absolute right-5 top-24 hidden rotate-[4deg] border-2 border-[#b3261e]/70 px-2 py-1 font-mono text-[8.5px] font-black uppercase tracking-[0.14em] text-[#b3261e]/80 sm:inline-block"
-          >
-            Misión oficial
-          </span>
-
-          <div className="flex items-center justify-between gap-3 border-b-2 border-double border-pavi-navy/15 pb-2 font-mono text-[9px] uppercase tracking-[0.2em] text-pavi-muted">
-            <span>PAVIMUN · Mesa Directiva</span>
-            <span>OEA · II Edición</span>
+      <div className="relative mx-auto w-full max-w-[48rem]">
+        <article className="relative border-2 border-[#101322] bg-[#fbf8f0] p-5 shadow-[6px_6px_0_#101322] sm:p-10 sm:shadow-[9px_9px_0_#101322]">
+          <div className="flex flex-col items-center border-b-2 border-[#101322] pb-4 text-center">
+            <img src="/brand/pavimun-mark-blue-512.webp" alt="PAVIMUN" className="h-10 w-auto" />
+            <p className="mt-2 font-mono text-[9px] font-black uppercase tracking-[0.22em] text-[#101322]">
+              PAVIMUN · Mesa Directiva
+            </p>
+            <p className="mt-1 font-serif text-[14px] italic text-[#57534e]">
+              II Edición · Comité OEA
+            </p>
           </div>
 
-          <p className="mt-5 font-mono text-[10px] font-bold uppercase tracking-[0.26em] text-pavi-navy/70">
+          <span
+            aria-hidden
+            className="absolute right-4 top-24 hidden rotate-[5deg] rounded-full border-[3px] border-[#c1121f]/70 px-3 py-2 text-center font-mono text-[8px] font-black uppercase leading-tight tracking-[0.1em] text-[#c1121f]/80 sm:block"
+          >
+            Misión
+            <br />
+            oficial
+          </span>
+
+          <p className="mt-6 font-mono text-[10px] font-black uppercase tracking-[0.2em] text-[#c1121f]">
             03 · La invitación
           </p>
           <h2
             id="t-invitacion"
-            className="mt-3 text-[clamp(1.85rem,8vw,2.8rem)] font-black leading-[1.06] tracking-[-0.03em] text-pavi-navy"
+            className="mt-2 font-serif text-[clamp(2rem,8vw,3rem)] font-black leading-[1.02] tracking-[-0.025em] text-[#101322]"
           >
             La invitación.
           </h2>
 
-          <dl className="mt-6 overflow-hidden rounded-xl border border-pavi-navy/15 bg-white">
+          <dl className="mt-6 border-t-2 border-[#101322]">
             {[
-              { Icono: CalendarDays, etiqueta: 'Fecha', valor: data.fecha },
-              { Icono: MapPin, etiqueta: 'Sede', valor: `${data.ciudad} · Colegio Pablo VI` },
-              { Icono: Building2, etiqueta: 'Evento', valor: data.evento },
+              { etiqueta: 'Fecha', valor: data.fecha },
+              { etiqueta: 'Sede', valor: `${data.ciudad} · Colegio Pablo VI` },
+              { etiqueta: 'Evento', valor: data.evento },
               {
-                Icono: Vote,
                 etiqueta: 'Comité',
                 valor: 'OEA · Manipulación y vulneración de procesos electorales',
               },
-            ].map(({ Icono, etiqueta, valor }) => (
+            ].map(({ etiqueta, valor }) => (
               <div
                 key={etiqueta}
-                className="flex items-start gap-2.5 border-b border-pavi-navy/10 px-3.5 py-3 last:border-b-0 sm:gap-3 sm:px-4"
+                className="grid grid-cols-[5.4rem_1fr] gap-3 border-b border-[#101322]/20 py-3 sm:grid-cols-[7rem_1fr]"
               >
-                <Icono className="mt-0.5 h-4 w-4 shrink-0 text-pavi-green" aria-hidden />
-                <dt className="mt-0.5 w-[54px] shrink-0 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-pavi-muted sm:w-[62px] sm:tracking-[0.16em]">
+                <dt className="pt-0.5 font-mono text-[9px] font-black uppercase tracking-[0.16em] text-[#57534e]">
                   {etiqueta}
                 </dt>
-                <dd className="min-w-0 flex-1 text-[12.5px] font-bold leading-snug text-pavi-navy sm:text-[13px]">
+                <dd className="text-[13.5px] font-bold leading-snug text-[#101322] sm:text-[14px]">
                   {valor}
                 </dd>
               </div>
             ))}
           </dl>
 
-          <div className="mt-6 space-y-5 text-[14px] leading-[1.85] text-[#2b3342] sm:text-[16px]">
-            {/* Móvil: versión corta */}
+          <div className="mt-6 space-y-4 text-[14.5px] leading-[1.85] text-[#2f2c28] sm:text-[16px]">
             <p className="sm:hidden">
               Es un placer invitarle a formar parte de la Mesa Directiva de PAVIMUN II Edición como{' '}
               {data.cargo} del comité OEA. Quedamos atentos a su respuesta.
             </p>
-            {/* Escritorio: carta completa */}
-            <div className="hidden space-y-5 sm:block">
+            <div className="hidden space-y-4 sm:block">
               {parrafos.map((t, i) => (
                 <p key={i}>{t}</p>
               ))}
             </div>
           </div>
 
-          <p className="mt-8 font-serif text-[22px] italic leading-snug text-pavi-navy sm:text-[26px]">
+          <p className="mt-8 font-serif text-[24px] font-bold italic leading-snug text-[#101322] sm:text-[28px]">
             Lo esperamos en la mesa.
           </p>
 
-          <div className="mt-9 grid grid-cols-2 gap-5 border-t border-pavi-navy/15 pt-7 sm:mt-10 sm:gap-12 sm:pt-8">
+          <div className="mt-9 grid grid-cols-2 gap-5 border-t-2 border-[#101322] pt-6 sm:gap-12 sm:pt-7">
             {FIRMAS.map((f) => (
               <div key={f.nombre}>
                 <div className="flex h-12 items-end sm:h-16">
@@ -587,11 +602,11 @@ function Invitacion({ data }: { data: Invitacion }) {
                     className="h-10 w-auto object-contain object-left sm:h-14"
                   />
                 </div>
-                <div className="mt-2.5 border-t border-pavi-navy/20 pt-2.5 sm:mt-3 sm:pt-3">
-                  <p className="text-[13px] font-bold leading-tight text-pavi-navy sm:text-[15px]">
+                <div className="mt-2.5 border-t border-[#101322]/30 pt-2.5 sm:mt-3 sm:pt-3">
+                  <p className="text-[13px] font-bold leading-tight text-[#101322] sm:text-[15px]">
                     {f.nombre}
                   </p>
-                  <p className="mt-1 font-mono text-[8px] font-bold uppercase leading-relaxed tracking-[0.08em] text-pavi-muted sm:text-[9.5px] sm:tracking-[0.14em]">
+                  <p className="mt-1 font-mono text-[8px] font-bold uppercase leading-relaxed tracking-[0.08em] text-[#57534e] sm:text-[9.5px] sm:tracking-[0.14em]">
                     {f.cargo} · PAVIMUN
                   </p>
                 </div>
@@ -610,20 +625,20 @@ function Decision({ data }: { data: Invitacion }) {
   const opciones = [
     {
       id: 'aceptar' as const,
+      codigo: 'Opción 01 — Confirmar',
       titulo: 'Cuenten conmigo',
       detalle: 'Confirmo y el equipo me escribe con los siguientes pasos.',
       detalleCorto: 'Confirmo y el equipo me escribe.',
       url: `https://wa.me/${data.rsvp[0]}?text=${encodeURIComponent(data.mensajeAceptar)}`,
-      icono: <Check className="h-5 w-5" aria-hidden />,
       canal: '+58 412-150 4444',
     },
     {
       id: 'info' as const,
+      codigo: 'Opción 02 — Consultar',
       titulo: 'Quiero hablarlo antes',
       detalle: 'Tengo un par de preguntas antes de decidir.',
       detalleCorto: 'Tengo preguntas antes de decidir.',
       url: `https://wa.me/${data.rsvp[1]}?text=${encodeURIComponent(data.mensajeInfo)}`,
-      icono: <MessageCircle className="h-5 w-5" aria-hidden />,
       canal: '+58 412-293 7583',
     },
   ];
@@ -634,72 +649,102 @@ function Decision({ data }: { data: Invitacion }) {
     <section
       id="respuesta"
       aria-labelledby="t-respuesta"
-      className="relative scroll-mt-16 overflow-hidden bg-[#070d24] px-5 py-14 text-[#f1ead9] sm:px-8 sm:py-24"
+      className="relative scroll-mt-16 overflow-hidden bg-[#101322] px-5 py-14 text-[#f2ecdf] sm:px-8 sm:py-20 lg:py-24"
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1.5"
-        style={{ background: 'repeating-linear-gradient(90deg, #b3261e 0 24px, #f5d50f 24px 48px)' }}
-      />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse at 82% 8%, rgba(179,38,30,.42) 0%, rgba(7,13,36,0) 55%), radial-gradient(ellipse at 0% 100%, rgba(31,112,88,.20) 0%, rgba(7,13,36,0) 50%), linear-gradient(180deg, rgba(7,13,36,.2) 0%, rgba(7,13,36,.92) 100%)',
+            'radial-gradient(ellipse at 88% 12%, rgba(193,18,31,.48) 0%, rgba(16,19,34,0) 55%), radial-gradient(ellipse at 5% 100%, rgba(245,213,15,.08) 0%, rgba(16,19,34,0) 45%)',
         }}
       />
-      <Boleta className="pointer-events-none absolute -right-20 bottom-[-4rem] hidden w-[24rem] rotate-[10deg] opacity-[0.10] sm:block" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+        style={{
+          backgroundImage: 'radial-gradient(#f2ecdf 1.3px, transparent 1.4px)',
+          backgroundSize: '9px 9px',
+        }}
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -bottom-16 right-[-1rem] select-none text-[30vw] font-black leading-none tracking-[-0.08em] text-transparent opacity-[0.10] lg:text-[20rem]"
+        style={{ WebkitTextStroke: '2px #f2ecdf' }}
+      >
+        VOTA
+      </span>
 
-      <div className="relative mx-auto w-full max-w-[42rem]">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.26em] text-[#f5d50f]">
-          04 · La respuesta
-        </p>
+      <div className="relative mx-auto w-full max-w-[48rem]">
+        <div className="flex items-end justify-between gap-4 border-b-2 border-[#f2ecdf]/80 pb-2.5">
+          <span className="font-mono text-[10px] font-black uppercase tracking-[0.2em] text-[#f5d50f]">
+            04 · La respuesta
+          </span>
+          <span className="hidden font-serif text-[15px] italic text-[#f2ecdf]/70 sm:inline">
+            Tu voz cuenta
+          </span>
+        </div>
+
         <h2
           id="t-respuesta"
-          className="mt-4 text-[clamp(1.95rem,8vw,3rem)] font-black uppercase leading-[1.02] tracking-[-0.025em] text-white"
+          className="mt-5 text-[clamp(2.4rem,10vw,4.4rem)] font-black uppercase leading-[0.92] tracking-[-0.035em] text-[#f2ecdf]"
         >
-          ¿Se suma a la <span className="text-[#ff8a7a]">misión?</span>
+          ¿Se suma a la <span className="text-[#ff6b5e]">misión?</span>
         </h2>
-        <p className="mt-4 max-w-md text-[14px] leading-relaxed text-[#cfd6e6] sm:text-[15px]">
+        <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-[#d6cfbf] sm:text-[16px]">
           Se abre WhatsApp con el mensaje ya escrito. Solo falta enviarlo.
         </p>
-        <p className="mt-4 inline-block -rotate-1 border-2 border-[#f5d50f]/70 px-2.5 py-1 font-mono text-[8.5px] font-black uppercase tracking-[0.16em] text-[#f5d50f]">
-          La democracia no se defiende sola
-        </p>
 
-        <div className="mt-8 space-y-3">
-          {opciones.map((o) => (
-            <a
-              key={o.id}
-              href={o.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-describedby={`ayuda-${o.id}`}
-              onClick={() => setAbierto(o.id)}
-              className="group flex min-h-[76px] items-center gap-4 border border-white/20 border-l-4 border-l-[#b3261e] bg-white/[0.05] px-4 py-4 backdrop-blur-sm transition-colors duration-200 hover:border-[#f5d50f] hover:border-l-[#b3261e] hover:bg-white/[0.09] active:bg-white/[0.1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070d24] sm:px-5"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#f5d50f]/60 bg-[#b3261e]/20 text-[#f5d50f]">
-                {o.icono}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-bold tracking-tight text-white">
-                  {o.titulo}
+        <div className="mt-8 space-y-4">
+          {opciones.map((o) => {
+            const marcada = abierto === o.id;
+            return (
+              <a
+                key={o.id}
+                href={o.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-describedby={`ayuda-${o.id}`}
+                onClick={() => setAbierto(o.id)}
+                className="group flex min-h-[88px] items-stretch border-2 border-[#101322] bg-[#f2ecdf] text-[#101322] shadow-[6px_6px_0_#c1121f] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[9px_9px_0_#c1121f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101322]"
+              >
+                <span
+                  aria-hidden
+                  className={`flex w-14 shrink-0 items-center justify-center border-r-2 border-[#101322] transition-colors sm:w-16 ${
+                    marcada
+                      ? 'bg-[#c1121f] text-[#fbf8f0]'
+                      : 'bg-[#fbf8f0] text-transparent group-hover:text-[#c1121f]'
+                  }`}
+                >
+                  <span
+                    className={`flex h-7 w-7 items-center justify-center border-2 ${
+                      marcada ? 'border-[#fbf8f0]' : 'border-[#101322]'
+                    }`}
+                  >
+                    <Check className="h-4 w-4" aria-hidden />
+                  </span>
                 </span>
-                <span className="mt-0.5 block text-[12px] leading-relaxed text-[#cfd6e6] sm:hidden">
-                  {o.detalleCorto}
+                <span className="min-w-0 flex-1 px-4 py-4 sm:px-5">
+                  <span className="block font-mono text-[9px] font-black uppercase tracking-[0.16em] text-[#c1121f]">
+                    {o.codigo}
+                  </span>
+                  <span className="mt-1 block text-[17px] font-black uppercase leading-tight tracking-tight sm:text-[19px]">
+                    {o.titulo}
+                  </span>
+                  <span className="mt-1.5 block text-[12.5px] leading-relaxed text-[#4a453e] sm:hidden">
+                    {o.detalleCorto}
+                  </span>
+                  <span className="mt-1.5 hidden text-[13px] leading-relaxed text-[#4a453e] sm:block">
+                    {o.detalle}
+                  </span>
+                  <span className="sr-only">— se abre WhatsApp en una pestaña nueva</span>
                 </span>
-                <span className="mt-0.5 hidden text-[12px] leading-relaxed text-[#cfd6e6] sm:block">
-                  {o.detalle}
+                <span className="flex shrink-0 items-center pr-4 text-[#101322]/50 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#c1121f]">
+                  <ChevronRight className="h-5 w-5" aria-hidden />
                 </span>
-                <span className="sr-only">— se abre WhatsApp en una pestaña nueva</span>
-              </span>
-              <ChevronRight
-                className="h-4 w-4 shrink-0 text-white/50 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#f5d50f]"
-                aria-hidden
-              />
-            </a>
-          ))}
+              </a>
+            );
+          })}
         </div>
 
         <p id="ayuda-aceptar" className="sr-only">
@@ -709,7 +754,7 @@ function Decision({ data }: { data: Invitacion }) {
           Abre WhatsApp con el mensaje ya redactado. Si no se abre, escriba al +58 412-293 7583.
         </p>
 
-        <p role="status" className="mt-4 min-h-[2.5rem] text-[12px] leading-relaxed text-[#cfd6e6]">
+        <p role="status" className="mt-4 min-h-[2.5rem] text-[12px] leading-relaxed text-[#d6cfbf]">
           {activo ? (
             <>
               Se abrió WhatsApp con el mensaje escrito. Si no abrió, escriba al{' '}
@@ -724,15 +769,15 @@ function Decision({ data }: { data: Invitacion }) {
           ) : null}
         </p>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5">
-          <p className="font-mono text-[9.5px] leading-relaxed tracking-[0.14em] text-[#9fb0d0]">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#f2ecdf]/20 pt-5">
+          <p className="font-mono text-[9.5px] leading-relaxed tracking-[0.14em] text-[#b9b2a2]">
             {data.evento} · Colegio Pablo VI
             <br />
             {data.ciudad}
           </p>
           <Link
             to="/"
-            className="inline-flex min-h-11 items-center gap-1 px-2 text-[11px] font-semibold tracking-[0.18em] text-white/80 transition-colors hover:text-[#f5d50f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f]"
+            className="inline-flex min-h-11 items-center gap-1 px-2 text-[11px] font-semibold tracking-[0.18em] text-[#f2ecdf]/85 transition-colors hover:text-[#f5d50f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f]"
           >
             PAVIMUN
             <ChevronRight className="h-3.5 w-3.5" aria-hidden />
@@ -958,23 +1003,23 @@ export default function CartaOEA({
             Saltar a la invitación
           </a>
 
-          <header className="fixed inset-x-0 top-0 z-40 border-b border-pavi-navy/10 bg-[#fafaf7]/90 backdrop-blur">
-            <div className="mx-auto flex max-w-[42rem] items-center justify-between gap-3 px-5 py-2.5">
-              <div className="flex items-center gap-2.5">
-                <img src="/brand/pavimun-mark-blue-512.webp" alt="PAVIMUN" className="h-6 w-auto" />
-                <span className="text-[9px] font-bold tracking-[0.24em] text-pavi-navy/70">
-                  II EDICIÓN
+          <header className="fixed inset-x-0 top-0 z-40 border-b-2 border-[#101322] bg-[#f2ecdf]/95 backdrop-blur">
+            <div className="mx-auto flex max-w-[72rem] items-center justify-between gap-3 px-5 py-2.5 sm:px-8">
+              <div className="flex items-center gap-3">
+                <img src="/brand/pavimun-mark-blue-512.webp" alt="PAVIMUN" className="h-7 w-auto" />
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#101322]">
+                  II Edición
                 </span>
-                <span aria-hidden className="hidden h-3 w-px bg-pavi-navy/20 sm:block" />
-                <span className="hidden font-mono text-[9px] font-bold tracking-[0.18em] text-pavi-green sm:inline">
-                  OEA · MISIÓN
+                <span aria-hidden className="hidden h-4 w-[2px] bg-[#101322]/25 sm:block" />
+                <span className="hidden font-serif text-[15px] font-bold italic text-[#c1121f] sm:inline">
+                  Comité OEA
                 </span>
               </div>
               <button
                 type="button"
                 onClick={alternarMusica}
                 aria-pressed={musicOn}
-                className="inline-flex h-11 w-11 items-center justify-center border border-pavi-navy/15 bg-white text-pavi-navy transition-colors hover:border-[#b3261e] hover:text-[#b3261e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b3261e]"
+                className="inline-flex h-11 w-11 items-center justify-center border-2 border-[#101322] bg-[#fbf8f0] text-[#101322] shadow-[3px_3px_0_#c1121f] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_#c1121f] active:translate-x-0 active:translate-y-0 active:shadow-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c1121f]"
               >
                 {musicOn ? (
                   <Volume2 className="h-4 w-4" aria-hidden />
@@ -988,116 +1033,127 @@ export default function CartaOEA({
 
           <section
             aria-labelledby="t-portada"
-            className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0b1236] px-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-24 text-white sm:px-8"
+            className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0a0f24] px-5 pb-[calc(2.25rem+env(safe-area-inset-bottom))] pt-24 text-[#f2ecdf] sm:px-8 lg:px-12"
           >
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1.5"
-              style={{ background: 'repeating-linear-gradient(90deg, #b3261e 0 24px, #f5d50f 24px 48px)' }}
-            />
             <div
               aria-hidden
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(ellipse at 88% 8%, rgba(31,112,88,.36) 0%, rgba(11,18,54,0) 55%), radial-gradient(ellipse at 0% 100%, rgba(179,38,30,.55) 0%, rgba(11,18,54,0) 55%)',
+                  'radial-gradient(ellipse at 78% 18%, rgba(31,112,88,.22) 0%, rgba(10,15,36,0) 55%), linear-gradient(180deg, #0a0f24 0%, #101322 100%)',
               }}
             />
+            {/* sol rojo con trama de imprenta */}
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-0 opacity-[0.07]"
+              className="pointer-events-none absolute -right-20 bottom-28 h-64 w-64 rounded-full opacity-90 sm:bottom-24 sm:h-80 sm:w-80 lg:right-[7%] lg:top-[15%] lg:bottom-auto lg:h-[30rem] lg:w-[30rem]"
               style={{
-                backgroundImage:
-                  'linear-gradient(#ffffff 1px, transparent 1px), linear-gradient(90deg, #ffffff 1px, transparent 1px)',
-                backgroundSize: '48px 48px',
+                background:
+                  'radial-gradient(circle at 46% 42%, #d6202c 0%, #b9151f 58%, #7c0d15 100%)',
               }}
-            />
-            <Boleta className="pointer-events-none absolute right-[-4.5rem] top-28 w-[15rem] rotate-[10deg] opacity-[0.10] sm:hidden" />
-            <Boleta className="pointer-events-none absolute -right-10 top-24 hidden w-[22rem] rotate-[8deg] opacity-[0.14] sm:block lg:right-8 lg:w-[26rem]" />
-
-            <div className="relative mx-auto w-full max-w-[42rem]">
-              <p className="carta-reveal inline-flex items-center gap-2 border border-[#f5d50f]/70 bg-[#0b1236]/30 px-2.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-[#f5d50f]">
-                <Lock className="h-3 w-3" aria-hidden />
-                Invitación privada · Mesa Directiva
-              </p>
-              <p
-                className="carta-reveal mt-5 font-mono text-[9.5px] font-bold uppercase tracking-[0.22em] text-[#9fb0d0]"
-                style={{ animationDelay: '0.04s' }}
-              >
-                Misión de observación · OEA
-              </p>
-
-              <h1
-                id="t-portada"
-                ref={tituloRef}
-                tabIndex={-1}
-                style={{ animationDelay: '0.08s' }}
-                className="carta-reveal mt-4 break-words text-[clamp(3rem,14vw,6rem)] font-black leading-[0.92] tracking-[-0.04em] [text-wrap:balance] focus:outline-none"
-              >
-                <span className="sr-only">Invitación privada para {data.nombre}</span>
-                <span className="block" aria-hidden>
-                  {primerNombre}
-                </span>
-                <span className="block text-[#f5d50f]" aria-hidden>
-                  {apellido}
-                </span>
-              </h1>
-
+            >
               <div
-                className="carta-reveal mt-7 max-w-md border-l-2 border-[#f5d50f] pl-4"
-                style={{ animationDelay: '0.16s' }}
-              >
-                <p className="text-[15px] font-bold leading-snug text-white sm:text-[16px]">
-                  {data.cargo} · Comité OEA
+                className="absolute inset-0 rounded-full opacity-30"
+                style={{
+                  backgroundImage: 'radial-gradient(#0a0f24 1.6px, transparent 1.7px)',
+                  backgroundSize: '8px 8px',
+                }}
+              />
+            </div>
+            {/* OEA gigante en contorno */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -bottom-6 -left-2 select-none text-[34vw] font-black leading-none tracking-[-0.08em] text-transparent opacity-[0.13] lg:text-[23rem]"
+              style={{ WebkitTextStroke: '2px #f2ecdf' }}
+            >
+              OEA
+            </span>
+            <div aria-hidden className="grano-cinta pointer-events-none absolute inset-0 opacity-[0.10]" />
+
+            <div className="relative mx-auto grid w-full max-w-[72rem] gap-10 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-7">
+                <p className="carta-reveal inline-flex -rotate-1 items-center gap-2 border-2 border-[#c1121f] bg-[#c1121f] px-3 py-1.5 font-mono text-[9.5px] font-black uppercase tracking-[0.18em] text-[#fbf8f0] shadow-[3px_3px_0_rgba(0,0,0,.45)]">
+                  <Lock className="h-3 w-3" aria-hidden />
+                  Invitación privada · Mesa Directiva
                 </p>
-                <p className="mt-1 text-[13px] leading-snug text-[#cfd6e6]">
-                  Manipulación y vulneración de procesos electorales
+                <p
+                  className="carta-reveal mt-6 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#f5d50f]"
+                  style={{ animationDelay: '0.04s' }}
+                >
+                  Misión de observación · Comité OEA
                 </p>
-                <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10.5px] tracking-[0.1em] text-[#b9c4da]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-[#f5d50f]" aria-hidden />
-                    {data.ciudad}
+
+                <h1
+                  id="t-portada"
+                  ref={tituloRef}
+                  tabIndex={-1}
+                  style={{ animationDelay: '0.08s' }}
+                  className="carta-reveal mt-4 break-words text-[clamp(3.1rem,15vw,7rem)] font-black leading-[0.88] tracking-[-0.045em] focus:outline-none"
+                >
+                  <span className="sr-only">Invitación privada para {data.nombre}</span>
+                  <span className="block text-[#f2ecdf]" aria-hidden>
+                    {primerNombre}
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <CalendarDays className="h-3.5 w-3.5 text-[#f5d50f]" aria-hidden />
-                    {data.fecha}
+                  <span className="relative inline-block" aria-hidden>
+                    <span className="absolute left-[0.05em] top-[0.05em] text-[#c1121f]" aria-hidden>
+                      {apellido}
+                    </span>
+                    <span className="relative text-[#f5d50f]">{apellido}</span>
                   </span>
-                </p>
-                <p className="mt-4 inline-block -rotate-1 border-2 border-[#b3261e] bg-[#b3261e]/20 px-2.5 py-1 font-mono text-[8.5px] font-black uppercase tracking-[0.16em] text-[#ffb4a8]">
-                  La calle también fiscaliza
-                </p>
+                </h1>
+
+                <div
+                  className="carta-reveal mt-8 max-w-xl border-l-[3px] border-[#f5d50f] pl-4"
+                  style={{ animationDelay: '0.16s' }}
+                >
+                  <p className="text-[15px] font-black uppercase leading-snug tracking-wide text-white sm:text-[17px]">
+                    {data.cargo} · Comité OEA
+                  </p>
+                  <p className="mt-1.5 font-serif text-[17px] italic leading-snug text-[#e8e0cc] sm:text-[19px]">
+                    Manipulación y vulneración de procesos electorales
+                  </p>
+                  <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10.5px] tracking-[0.08em] text-[#b9c4da]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 text-[#f5d50f]" aria-hidden />
+                      {data.ciudad}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <CalendarDays className="h-3.5 w-3.5 text-[#f5d50f]" aria-hidden />
+                      {data.fecha}
+                    </span>
+                  </p>
+                </div>
+
+                <blockquote
+                  className="carta-reveal mt-8 max-w-lg border-t border-[#f2ecdf]/20 pt-4 font-serif text-[19px] italic leading-snug text-[#f2ecdf]/90 sm:text-[22px]"
+                  style={{ animationDelay: '0.22s' }}
+                >
+                  “Observar no basta: hay que defender el voto.”
+                </blockquote>
               </div>
 
-              <dl
-                aria-hidden
-                style={{ animationDelay: '0.24s' }}
-                className="carta-reveal mt-9 grid max-w-md grid-cols-3 divide-x divide-white/15 border-y border-white/15 py-4"
-              >
-                {[
-                  ['03', 'Ejes de trabajo'],
-                  ['35', 'Estados miembros'],
-                  ['01', 'Mesa directiva'],
-                ].map(([dato, etiqueta], i) => (
-                  <div key={etiqueta} className={i === 0 ? 'pr-3' : i === 1 ? 'px-3' : 'pl-3'}>
-                    <dt className="font-mono text-[8px] font-bold uppercase tracking-[0.1em] text-[#9fb0d0]">
-                      {etiqueta}
-                    </dt>
-                    <dd className="mt-1.5 font-mono text-[22px] font-black leading-none text-white sm:text-[26px]">
-                      {dato}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              {/* collage editorial de escritorio */}
+              <div aria-hidden className="relative hidden h-[27rem] lg:col-span-5 lg:block">
+                <div className="absolute right-6 top-4 w-[18rem] rotate-[6deg] border-2 border-[#101322] bg-[#fbf8f0] p-2 shadow-[10px_10px_0_#c1121f]">
+                  <Boleta className="w-full" />
+                </div>
+                <span className="absolute left-0 top-10 -rotate-[8deg] border-[3px] border-[#c1121f] bg-[#0a0f24]/70 px-4 py-2.5 font-mono text-[13px] font-black uppercase tracking-[0.18em] text-[#f5d50f]">
+                  Misión OEA
+                </span>
+                <span className="absolute bottom-16 right-0 rotate-[3deg] bg-[#f5d50f] px-3 py-2 font-mono text-[10px] font-black uppercase tracking-[0.14em] text-[#101322] shadow-[4px_4px_0_#101322]">
+                  2 · 3 · 4 abril 2027
+                </span>
+              </div>
             </div>
 
             <div
-              className="carta-reveal relative mx-auto mt-10 w-full max-w-[42rem] sm:mt-0"
-              style={{ animationDelay: '0.32s' }}
+              className="carta-reveal relative mx-auto mt-10 w-full max-w-[72rem] sm:mt-8"
+              style={{ animationDelay: '0.3s' }}
             >
               <button
                 type="button"
                 onClick={() => irA('amenaza')}
-                className="group inline-flex min-h-[52px] w-full items-center justify-between gap-3 border border-[#f5d50f]/70 bg-[#070d24]/40 px-5 py-3.5 font-mono text-[11px] font-bold tracking-[0.24em] text-white backdrop-blur-sm transition-colors duration-200 hover:bg-[#f5d50f] hover:text-[#0b1236] active:bg-[#f5d50f]/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f] sm:w-auto sm:justify-center sm:gap-3 sm:px-6"
+                className="group inline-flex min-h-[56px] w-full items-center justify-between gap-3 border-2 border-[#101322] bg-[#f5d50f] px-5 py-3.5 font-mono text-[11.5px] font-black tracking-[0.22em] text-[#101322] shadow-[5px_5px_0_#c1121f] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0_#c1121f] active:translate-x-0 active:translate-y-0 active:shadow-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-auto sm:justify-center sm:gap-3 sm:px-7"
               >
                 VER LA INVITACIÓN
                 <ArrowDown
