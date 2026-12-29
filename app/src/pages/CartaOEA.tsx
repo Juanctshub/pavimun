@@ -13,27 +13,29 @@ import {
   Megaphone,
   MessageCircle,
   Vote,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import type { Invitacion } from '../data/invitaciones';
 
 const BASE = '/invitaciones/oea';
-const GATE_TOTAL = 5800;
-const GATE_PASOS = [0, 950, 1900, 2950, 4150] as const;
+const VIDEO = `${BASE}/oea-protesta.mp4`;
+const POSTER = `${BASE}/oea-protesta-poster.jpg`;
+const MUSICA = `${BASE}/they-dont-care-about-us.mp3`;
+/** Duración exacta del clip de protesta. */
+const VIDEO_DURATION = 43.333333;
+/** En el MP3, la canción del video empieza en 18,0735 s (medido por correlación). */
+const SONG_OFFSET = 18.0735;
+/** Punto del MP3 donde continúa la canción al cortarse el video. */
+const SONG_CONTINUE = SONG_OFFSET + VIDEO_DURATION;
+const MUSIC_VOLUME = 0.85;
 
-const GATE_LINEAS = [
-  '[23:41:08] Recepción de actas: 64 %',
-  '[23:41:12] Inconsistencia detectada en el Circuito 04',
-  '[23:41:15] Acceso no autorizado al sistema de conteo',
-  '[23:41:18] SEÑAL INTERVENIDA — DATOS EN RIESGO',
-  '[23:41:22] ACTA EN VERIFICACIÓN',
-] as const;
-
-const ESCENAS = [
-  { pct: 12, actas: 64, coincidencia: 92, senal: 100, estado: 'Recibiendo actas' },
-  { pct: 37, actas: 58, coincidencia: 74, senal: 88, estado: 'Inconsistencias menores' },
-  { pct: 64, actas: 41, coincidencia: 52, senal: 61, estado: 'Acceso no autorizado' },
-  { pct: 0, actas: 0, coincidencia: 0, senal: 0, estado: 'Señal intervenida' },
-  { pct: 0, actas: 0, coincidencia: 0, senal: 0, estado: 'Datos alterados' },
+const LINEAS_VIDEO = [
+  { desde: 0, texto: 'El pueblo toma la calle.' },
+  { desde: 8, texto: 'La desinformación también moviliza.' },
+  { desde: 17, texto: 'Observar no basta: hay que defender el voto.' },
+  { desde: 27, texto: 'Cuando la institución falla, la ciudadanía responde.' },
+  { desde: 36, texto: 'Acta en verificación…' },
 ] as const;
 
 const FIRMAS = [
@@ -85,231 +87,213 @@ function Boleta({ className = '' }: { className?: string }) {
   );
 }
 
-function colorBarra(valor: number, alerta: boolean) {
-  if (alerta || valor < 50) return '#b3261e';
-  if (valor < 80) return '#b5891f';
-  return '#1f7058';
-}
-
 // ---------------------------------------------------------------- arranque
 
-function GateOEA({ onOpen, reducir }: { onOpen: () => void; reducir: boolean }) {
-  const [paso, setPaso] = useState(-1);
-  const hecho = useRef(false);
-  const timers = useRef<number[]>([]);
+/**
+ * Pantalla de carga: video de protesta con su audio original.
+ * 0,6 s antes de que termine el clip, la canción toma el relevo desde el
+ * mismo punto del MP3 (handoff) para que no se corte.
+ * Si el navegador bloquea el autoplay con sonido, el primer toque en
+ * cualquier parte lo activa (sin mostrar botón).
+ */
+function GateOEA({
+  onOpen,
+  onHandoff,
+  reducir,
+}: {
+  onOpen: () => void;
+  onHandoff: (videoTime: number) => void;
+  reducir: boolean;
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [tiempo, setTiempo] = useState(0);
+  const abiertoRef = useRef(false);
+  const handoffRef = useRef(false);
 
-  const finish = useCallback(() => {
-    if (hecho.current) return;
-    hecho.current = true;
-    timers.current.forEach((id) => window.clearTimeout(id));
-    timers.current = [];
+  const abrirExpediente = useCallback(() => {
+    if (abiertoRef.current) return;
+    abiertoRef.current = true;
+    videoRef.current?.pause();
     onOpen();
   }, [onOpen]);
 
   useEffect(() => {
     if (reducir) {
-      finish();
+      abrirExpediente();
       return;
     }
-    GATE_PASOS.forEach((ms, i) => {
-      timers.current.push(window.setTimeout(() => setPaso(i), ms));
-    });
-    timers.current.push(window.setTimeout(finish, GATE_TOTAL));
-    return () => {
-      timers.current.forEach((id) => window.clearTimeout(id));
-      timers.current = [];
-    };
-  }, [finish, reducir]);
+    const v = videoRef.current;
+    if (!v) return;
 
-  const idx = Math.max(0, Math.min(paso, ESCENAS.length - 1));
-  const alerta = paso >= 3;
-  const escena =
-    paso < 0
-      ? { pct: 0, actas: 0, coincidencia: 0, senal: 0, estado: 'Iniciando escrutinio' }
-      : ESCENAS[idx];
-  const progreso = Math.min(100, Math.max(4, ((paso + 2) / 6) * 100));
+    // Intentar arrancar con sonido; si el navegador lo bloquea, corre mudo
+    // y el primer toque en cualquier parte lo activa.
+    v.muted = false;
+    v.volume = 1;
+    v.currentTime = 0;
+    void v.play().catch(() => {
+      v.muted = true;
+      void v.play().catch(() => undefined);
+    });
+
+    return () => {
+      v.pause();
+    };
+  }, [reducir, abrirExpediente]);
+
+  // Red de seguridad: si la cinta no carga o no arranca, se abre igual.
+  useEffect(() => {
+    if (reducir) return;
+    const id = window.setTimeout(abrirExpediente, 48000);
+    return () => window.clearTimeout(id);
+  }, [reducir, abrirExpediente]);
+
+  // Primer toque en cualquier parte: activa el sonido del video (sin botón).
+  useEffect(() => {
+    if (reducir) return;
+    const activar = () => {
+      const v = videoRef.current;
+      if (!v) return;
+      if (handoffRef.current) {
+        // Si el relevo al MP3 quedó bloqueado por el navegador, este gesto lo enciende.
+        onHandoff(VIDEO_DURATION);
+        return;
+      }
+      if (v.muted) {
+        v.muted = false;
+        v.volume = 1;
+        void v.play().catch(() => undefined);
+      }
+    };
+    const opts = { passive: true } as const;
+    window.addEventListener('pointerdown', activar, opts);
+    window.addEventListener('keydown', activar, opts);
+    window.addEventListener('touchstart', activar, opts);
+    return () => {
+      window.removeEventListener('pointerdown', activar);
+      window.removeEventListener('keydown', activar);
+      window.removeEventListener('touchstart', activar);
+    };
+  }, [reducir, onHandoff]);
+
+  const alTiempo = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    setTiempo(v.currentTime);
+    // Handoff: 0,6 s antes del final, el MP3 sigue la canción desde el punto exacto
+    // y silenciamos el video para que no se solapen.
+    if (!handoffRef.current && Number.isFinite(v.duration) && v.duration - v.currentTime <= 0.6) {
+      handoffRef.current = true;
+      onHandoff(v.currentTime);
+      v.muted = true;
+    }
+  }, [onHandoff]);
+
+  const handleEnd = useCallback(() => {
+    if (!handoffRef.current) {
+      handoffRef.current = true;
+      onHandoff(VIDEO_DURATION);
+    }
+    abrirExpediente();
+  }, [onHandoff, abrirExpediente]);
+
+  const lineaIdx = LINEAS_VIDEO.reduce((acc, l, i) => (tiempo >= l.desde ? i : acc), 0);
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-[#f2eee3] text-[#0e1630]" aria-busy="true">
+    <div className="fixed inset-0 z-50 overflow-hidden bg-black text-[#f1ead9]" aria-busy="true">
       <p role="status" className="sr-only">
         Cargando la invitación.
       </p>
 
-      <div
+      <img
+        src={POSTER}
+        alt=""
         aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.06]"
-        style={{
-          backgroundImage:
-            'linear-gradient(#0e1630 1px, transparent 1px), linear-gradient(90deg, #0e1630 1px, transparent 1px)',
-          backgroundSize: '48px 48px',
-        }}
+        className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-30 blur-2xl"
       />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse at 50% 32%, rgba(255,255,255,.55) 0%, rgba(242,238,227,0) 60%), linear-gradient(180deg, rgba(11,18,54,.05) 0%, rgba(11,18,54,.18) 100%)',
+            'radial-gradient(ellipse at 50% 42%, rgba(179,38,30,.30) 0%, rgba(0,0,0,.92) 72%)',
         }}
       />
+      <div aria-hidden className="film-lineas pointer-events-none absolute inset-0 opacity-40" />
 
       <div className="relative flex h-full flex-col">
-        <div className="mx-auto flex w-full max-w-[50rem] items-center justify-between gap-3 px-5 pt-6">
+        <div className="mx-auto flex w-full max-w-[56rem] items-center justify-between gap-3 px-5 pt-6">
           <div className="flex items-center gap-2.5">
-            <img src="/brand/pavimun-mark-blue-512.webp" alt="PAVIMUN" className="h-5 w-auto" />
-            <span className="whitespace-nowrap font-mono text-[9px] font-bold tracking-[0.22em] text-[#0e1630]/55">
-              PAVIMUN
-              <span className="hidden sm:inline"> · II EDICIÓN</span>
+            <img src="/brand/pavimun-mark-yellow-512.webp" alt="PAVIMUN" className="h-5 w-auto" />
+            <span className="whitespace-nowrap font-mono text-[9px] font-bold tracking-[0.22em] text-white/55">
+              PAVIMUN II EDICIÓN
+              <span className="hidden sm:inline"> · OEA</span>
             </span>
           </div>
-          <p
-            className={`flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[9px] font-bold tracking-[0.18em] ${
-              alerta ? 'text-[#b3261e]' : 'text-[#1f7058]'
-            }`}
-          >
-            <span
-              className={`rec-punto h-1.5 w-1.5 rounded-full ${alerta ? 'bg-[#b3261e]' : 'bg-[#1f7058]'}`}
-              aria-hidden
-            />
-            {alerta ? (
-              'SEÑAL INTERVENIDA'
-            ) : (
-              <>
-                TRANSMISIÓN OFICIAL<span className="hidden sm:inline"> · OEA</span>
-              </>
-            )}
+          <p className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[9px] font-bold tracking-[0.2em] text-[#ff8a7a]">
+            <span className="rec-punto h-1.5 w-1.5 rounded-full bg-[#ff5240]" aria-hidden />
+            EN VIVO · OEA
           </p>
         </div>
 
-        <div className="flex flex-1 items-center justify-center px-4 py-5 sm:px-6">
-          <div
-            className={`relative w-full max-w-[44rem] border border-[#0e1630]/20 bg-[#f8f5ec] p-5 shadow-[0_30px_80px_rgba(11,16,51,.25)] sm:p-8 ${
-              alerta ? 'oea-glitch' : ''
-            }`}
-          >
-            {alerta && (
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 opacity-[0.07]"
-                style={{
-                  background:
-                    'repeating-linear-gradient(-45deg, #b3261e 0px, #b3261e 10px, transparent 10px, transparent 22px)',
-                }}
-              />
-            )}
+        <div className="relative flex flex-1 items-center justify-center overflow-hidden">
+          <div className="relative aspect-video w-[138%] max-w-[76rem] shrink-0 overflow-hidden sm:w-[min(100%,calc((100svh_-_7rem)*16/9))] sm:max-w-[68rem]">
+            <video
+              ref={videoRef}
+              src={VIDEO}
+              poster={POSTER}
+              playsInline
+              preload="auto"
+              controls={false}
+              disablePictureInPicture
+              onTimeUpdate={alTiempo}
+              onEnded={handleEnd}
+              onError={handleEnd}
+              aria-label="Video de archivo: protestas ciudadanas en las calles"
+              className="cinta-inestable block aspect-video w-full bg-black object-cover"
+            />
+            <div
+              aria-hidden
+              className="film-lineas pointer-events-none absolute inset-0 opacity-45"
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse at center, rgba(0,0,0,0) 38%, rgba(0,0,0,.72) 100%), linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 70%, rgba(0,0,0,.55) 100%)',
+              }}
+            />
+            <span aria-hidden className="absolute left-[calc(13.77%_+_0.75rem)] top-3 h-4 w-4 border-l border-t border-[#f5d50f]/70 sm:left-3" />
+            <span aria-hidden className="absolute right-[calc(13.77%_+_0.75rem)] top-3 h-4 w-4 border-r border-t border-[#f5d50f]/70 sm:right-3" />
+            <span aria-hidden className="absolute bottom-3 left-[calc(13.77%_+_0.75rem)] h-4 w-4 border-b border-l border-[#f5d50f]/70 sm:left-3" />
+            <span aria-hidden className="absolute bottom-3 right-[calc(13.77%_+_0.75rem)] h-4 w-4 border-b border-r border-[#f5d50f]/70 sm:right-3" />
 
-            <div className="relative flex items-center justify-between gap-3 border-b border-[#0e1630]/15 pb-3">
-              <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#1a2164]">
-                Acta de escrutinio · OEA
-              </p>
-              <span className="hidden font-mono text-[9px] tracking-[0.18em] text-[#0e1630]/45 sm:inline">
-                MESA 01 · PAVIMUN II EDICIÓN
-              </span>
-            </div>
-
-            {alerta && (
-              <span className="oea-sello absolute right-4 top-16 z-10 border-2 border-[#b3261e] px-3 py-1.5 font-mono text-[11px] font-black uppercase tracking-[0.18em] text-[#b3261e] sm:right-8 sm:text-[13px]">
-                Alterado
-              </span>
-            )}
-
-            <div className="relative flex items-end justify-between gap-4 pb-4 pt-5 sm:pt-6">
-              <div>
-                <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#0e1630]/55">
-                  Actas verificadas
-                </p>
-                <p
-                  className={`mt-1 font-mono text-[clamp(3.2rem,15vw,5.8rem)] font-black leading-none tracking-[-0.04em] ${
-                    alerta ? 'text-[#b3261e]' : 'text-[#1a2164]'
-                  }`}
-                >
-                  {alerta ? '??' : escena.pct}%
-                </p>
-              </div>
-              <p
-                className={`mb-2 max-w-[9rem] border px-2.5 py-1.5 text-right font-mono text-[9px] font-bold uppercase leading-snug tracking-[0.12em] ${
-                  alerta
-                    ? 'border-[#b3261e]/50 bg-[#b3261e]/10 text-[#b3261e]'
-                    : 'border-[#1f7058]/40 bg-[#1f7058]/10 text-[#1f7058]'
-                }`}
-              >
-                {escena.estado}
-              </p>
-            </div>
-
-            <div className="relative space-y-3 border-t border-[#0e1630]/15 pt-4">
-              {[
-                { label: 'Actas recibidas', valor: escena.actas },
-                { label: 'Coincidencia de datos', valor: escena.coincidencia },
-                { label: 'Integridad de la señal', valor: escena.senal },
-              ].map((fila) => (
-                <div key={fila.label}>
-                  <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#0e1630]/70">
-                    <span>{fila.label}</span>
-                    <span className={alerta ? 'text-[#b3261e]' : ''}>{fila.valor}%</span>
-                  </div>
-                  <div className="mt-1.5 h-2 w-full overflow-hidden bg-[#0e1630]/10">
-                    <div
-                      className="h-full transition-[width,background-color] duration-500 ease-out"
-                      style={{
-                        width: `${fila.valor}%`,
-                        backgroundColor: colorBarra(fila.valor, alerta),
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="relative mt-4 bg-[#0a1233] p-4 font-mono text-[10px] leading-[1.9] text-[#dfe6f5] sm:text-[11.5px]">
-              {GATE_LINEAS.map(
-                (linea, i) =>
-                  i <= paso && (
-                    <p
-                      key={linea}
-                      className={`carta-reveal ${
-                        i >= 3 ? 'text-[#ffb4a8]' : i === 2 ? 'text-[#f5d50f]' : 'text-[#dfe6f5]'
-                      }`}
-                    >
-                      <span className="text-[#8fa2c8]">›</span> {linea}
-                      {i === paso && (
-                        <span aria-hidden className="ml-1 inline-block animate-pulse">
-                          ▌
-                        </span>
-                      )}
-                    </p>
-                  ),
-              )}
-            </div>
+            <p className="absolute left-[calc(13.77%_+_1.25rem)] top-4 flex items-center gap-1.5 font-mono text-[9px] font-bold tracking-[0.2em] text-white/80 sm:left-5 sm:hidden">
+              <span className="rec-punto h-1.5 w-1.5 rounded-full bg-[#ff5240]" aria-hidden />
+              EN DIRECTO
+            </p>
+            <p className="absolute right-[calc(13.77%_+_1.25rem)] top-4 font-mono text-[9px] font-bold tracking-[0.18em] text-white/70 sm:right-5">
+              ARCHIVO · LA CALLE
+            </p>
           </div>
         </div>
 
-        <div className="mx-auto w-full max-w-[50rem] px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-          <div className="h-[3px] w-full overflow-hidden bg-[#0e1630]/10">
-            <div
-              className="h-full transition-[width,background-color] duration-500 ease-out"
-              style={{ width: `${progreso}%`, backgroundColor: alerta ? '#b3261e' : '#1f7058' }}
-            />
-          </div>
-          <div className="mt-2.5 flex items-center justify-between gap-3 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#0e1630]/50 sm:tracking-[0.2em]">
-            <span>
-              <span className="sm:hidden">
-                {alerta ? 'PROCESO COMPROMETIDO' : 'VERIFICANDO INTEGRIDAD…'}
-              </span>
-              <span className="hidden sm:inline">
-                {alerta ? 'PROCESO COMPROMETIDO' : 'VERIFICANDO INTEGRIDAD DEL PROCESO…'}
-              </span>
-            </span>
-            <span className="shrink-0 whitespace-nowrap">
-              <span className="sm:hidden">OEA · MISIÓN</span>
-              <span className="hidden sm:inline">OEA · MISIÓN DE OBSERVACIÓN</span>
-            </span>
-          </div>
+        {/* Frases que acompañan la protesta */}
+        <div className="relative z-10 mx-auto w-full max-w-[42rem] px-6 pb-[calc(1.6rem+env(safe-area-inset-bottom))] text-center">
+          <p
+            key={lineaIdx}
+            className="linea-cinta mx-auto max-w-[24ch] text-[clamp(1.15rem,5vw,1.7rem)] font-black uppercase leading-[1.08] tracking-[-0.01em] text-white [text-wrap:balance]"
+          >
+            <span className="text-[#f5d50f]">›</span> {LINEAS_VIDEO[lineaIdx].texto}
+          </p>
+          <p className="mt-3 font-mono text-[9px] font-bold uppercase tracking-[0.24em] text-[#ff8a7a]/80">
+            El voto se defiende
+          </p>
         </div>
       </div>
     </div>
   );
-}
+  }
 
 // ---------------------------------------------------------------- secciones
 
@@ -331,16 +315,22 @@ function Amenaza() {
           <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-pavi-navy/70">
             01 · La amenaza
           </p>
-          <span className="hidden rotate-[-2deg] border border-[#b3261e]/60 px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#b3261e] sm:inline-block">
-            Expediente democrático
+          <span className="inline-block -rotate-2 bg-[#b3261e] px-2 py-1 font-mono text-[8.5px] font-black uppercase tracking-[0.14em] text-[#f8f5ec] shadow-[2px_2px_0_#1a2164] sm:text-[9px] sm:tracking-[0.16em]">
+            La calle responde
           </span>
         </div>
 
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-1.5"
+          style={{ background: 'repeating-linear-gradient(90deg, #b3261e 0 24px, #f5d50f 24px 48px)' }}
+        />
+
         <h2
           id="t-amenaza"
-          className="mt-4 text-[clamp(1.85rem,8vw,3rem)] font-black leading-[1.05] tracking-[-0.03em] text-pavi-navy [text-wrap:balance]"
+          className="mt-4 text-[clamp(1.85rem,8vw,3rem)] font-black uppercase leading-[1.02] tracking-[-0.025em] text-pavi-navy [text-wrap:balance]"
         >
-          El voto no se manipula solo.
+          El voto no se manipula <span className="text-[#b3261e]">solo.</span>
         </h2>
 
         <p className="mt-5 text-[15px] leading-[1.8] text-[#3f4652] sm:text-[17px]">
@@ -359,12 +349,14 @@ function Amenaza() {
           {EJES.map(({ Icono, titulo, texto }) => (
             <li
               key={titulo}
-              className="rounded-2xl border border-pavi-line/80 bg-white p-4 shadow-[0_12px_30px_rgba(11,16,51,.04)]"
+              className="rounded-xl border-2 border-pavi-navy bg-white p-4 shadow-[5px_5px_0_#1a2164]"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-pavi-navy/5 text-pavi-navy">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#b3261e] text-white">
                 <Icono className="h-5 w-5" aria-hidden />
               </span>
-              <p className="mt-3 text-[14px] font-extrabold tracking-tight text-pavi-navy">{titulo}</p>
+              <p className="mt-3 text-[13.5px] font-black uppercase leading-tight tracking-tight text-pavi-navy">
+                {titulo}
+              </p>
               <p className="mt-1.5 text-[12.5px] leading-relaxed text-pavi-muted">{texto}</p>
             </li>
           ))}
@@ -440,12 +432,17 @@ function Comision() {
       aria-labelledby="t-comision"
       className="relative overflow-hidden bg-[#0b1236] px-5 py-14 text-[#f1ead9] sm:px-8 sm:py-24"
     >
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1.5"
+        style={{ background: 'repeating-linear-gradient(90deg, #b3261e 0 24px, #f5d50f 24px 48px)' }}
+      />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse at 88% 0%, rgba(31,112,88,.42) 0%, rgba(11,18,54,0) 55%), radial-gradient(ellipse at 0% 100%, rgba(245,213,15,.14) 0%, rgba(11,18,54,0) 50%)',
+            'radial-gradient(ellipse at 88% 0%, rgba(31,112,88,.36) 0%, rgba(11,18,54,0) 55%), radial-gradient(ellipse at 0% 100%, rgba(179,38,30,.50) 0%, rgba(11,18,54,0) 55%)',
         }}
       />
       <div
@@ -465,9 +462,9 @@ function Comision() {
         </p>
         <h2
           id="t-comision"
-          className="mt-4 text-[clamp(1.85rem,8vw,2.9rem)] font-black leading-[1.05] tracking-[-0.03em]"
+          className="mt-4 text-[clamp(1.85rem,8vw,2.9rem)] font-black uppercase leading-[1.02] tracking-[-0.025em]"
         >
-          Comité OEA.
+          Comité <span className="text-[#ff8a7a]">OEA.</span>
         </h2>
         <p className="mt-5 text-[15px] leading-[1.8] text-[#cfd6e6] sm:text-[17px]">
           <span className="sm:hidden">
@@ -500,13 +497,13 @@ function Comision() {
           ].map((item) => (
             <li
               key={item.n}
-              className="flex items-start gap-4 rounded-2xl border border-white/12 bg-white/[0.04] p-4 sm:p-5"
+              className="flex items-start gap-4 border-l-4 border-[#b3261e] bg-white/[0.05] p-4 sm:p-5"
             >
-              <span className="font-mono text-[11px] font-bold tracking-[0.16em] text-[#f5d50f]">
+              <span className="font-mono text-[11px] font-black tracking-[0.16em] text-[#f5d50f]">
                 {item.n}
               </span>
               <div>
-                <p className="text-[14.5px] font-extrabold tracking-tight text-white sm:text-[16px]">
+                <p className="text-[14px] font-black uppercase leading-tight tracking-tight text-white sm:text-[15.5px]">
                   {item.t}
                 </p>
                 <p className="mt-1 text-[12.5px] leading-relaxed text-[#b9c4da] sm:text-[13.5px]">
@@ -517,8 +514,8 @@ function Comision() {
           ))}
         </ol>
 
-        <div className="relative mt-8 overflow-hidden border border-[#f5d50f]/35 bg-white/[0.04] p-5 sm:p-6">
-          <span aria-hidden className="absolute inset-x-0 top-0 h-[2px] bg-[#f5d50f]" />
+        <div className="relative mt-8 overflow-hidden border border-[#f5d50f]/40 bg-white/[0.04] p-5 sm:p-6">
+          <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-[#b3261e]" />
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-[#f5d50f]">
             La pregunta de la mesa
           </p>
@@ -551,8 +548,14 @@ function Invitacion({ data }: { data: Invitacion }) {
         <article className="relative overflow-hidden rounded-2xl border border-pavi-navy/15 bg-white p-5 shadow-[0_28px_70px_rgba(11,16,51,.10)] sm:p-10">
           <span
             aria-hidden
-            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pavi-navy via-pavi-green to-pavi-yellow"
+            className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-pavi-navy via-[#b3261e] to-pavi-yellow"
           />
+          <span
+            aria-hidden
+            className="absolute right-5 top-24 hidden rotate-[4deg] border-2 border-[#b3261e]/70 px-2 py-1 font-mono text-[8.5px] font-black uppercase tracking-[0.14em] text-[#b3261e]/80 sm:inline-block"
+          >
+            Misión oficial
+          </span>
 
           <div className="flex items-center justify-between gap-3 border-b-2 border-double border-pavi-navy/15 pb-2 font-mono text-[9px] uppercase tracking-[0.2em] text-pavi-muted">
             <span>PAVIMUN · Mesa Directiva</span>
@@ -674,12 +677,17 @@ function Decision({ data }: { data: Invitacion }) {
       aria-labelledby="t-respuesta"
       className="relative scroll-mt-16 overflow-hidden bg-[#070d24] px-5 py-14 text-[#f1ead9] sm:px-8 sm:py-24"
     >
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1.5"
+        style={{ background: 'repeating-linear-gradient(90deg, #b3261e 0 24px, #f5d50f 24px 48px)' }}
+      />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse at 82% 8%, rgba(31,112,88,.36) 0%, rgba(7,13,36,0) 55%), linear-gradient(180deg, rgba(7,13,36,.2) 0%, rgba(7,13,36,.92) 100%)',
+            'radial-gradient(ellipse at 82% 8%, rgba(179,38,30,.42) 0%, rgba(7,13,36,0) 55%), radial-gradient(ellipse at 0% 100%, rgba(31,112,88,.20) 0%, rgba(7,13,36,0) 50%), linear-gradient(180deg, rgba(7,13,36,.2) 0%, rgba(7,13,36,.92) 100%)',
         }}
       />
       <Boleta className="pointer-events-none absolute -right-20 bottom-[-4rem] hidden w-[24rem] rotate-[10deg] opacity-[0.10] sm:block" />
@@ -690,12 +698,15 @@ function Decision({ data }: { data: Invitacion }) {
         </p>
         <h2
           id="t-respuesta"
-          className="mt-4 text-[clamp(1.95rem,8vw,3rem)] font-black leading-[1.05] tracking-[-0.03em] text-white"
+          className="mt-4 text-[clamp(1.95rem,8vw,3rem)] font-black uppercase leading-[1.02] tracking-[-0.025em] text-white"
         >
-          ¿Se suma a la misión?
+          ¿Se suma a la <span className="text-[#ff8a7a]">misión?</span>
         </h2>
         <p className="mt-4 max-w-md text-[14px] leading-relaxed text-[#cfd6e6] sm:text-[15px]">
           Se abre WhatsApp con el mensaje ya escrito. Solo falta enviarlo.
+        </p>
+        <p className="mt-4 inline-block -rotate-1 border-2 border-[#f5d50f]/70 px-2.5 py-1 font-mono text-[8.5px] font-black uppercase tracking-[0.16em] text-[#f5d50f]">
+          La democracia no se defiende sola
         </p>
 
         <div className="mt-8 space-y-3">
@@ -707,9 +718,9 @@ function Decision({ data }: { data: Invitacion }) {
               rel="noopener noreferrer"
               aria-describedby={`ayuda-${o.id}`}
               onClick={() => setAbierto(o.id)}
-              className="group flex min-h-[76px] items-center gap-4 border border-white/20 bg-white/[0.05] px-4 py-4 backdrop-blur-sm transition-colors duration-200 hover:border-[#f5d50f] hover:bg-white/[0.09] active:bg-white/[0.1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070d24] sm:px-5"
+              className="group flex min-h-[76px] items-center gap-4 border border-white/20 border-l-4 border-l-[#b3261e] bg-white/[0.05] px-4 py-4 backdrop-blur-sm transition-colors duration-200 hover:border-[#f5d50f] hover:border-l-[#b3261e] hover:bg-white/[0.09] active:bg-white/[0.1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070d24] sm:px-5"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#f5d50f]/50 text-[#f5d50f]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#f5d50f]/60 bg-[#b3261e]/20 text-[#f5d50f]">
                 {o.icono}
               </span>
               <span className="min-w-0 flex-1">
@@ -786,7 +797,46 @@ export default function CartaOEA({
   const [gateVisible, setGateVisible] = useState(true);
   const [umbralMounted, setUmbralMounted] = useState(false);
   const [umbralVisible, setUmbralVisible] = useState(false);
+  const [musicOn, setMusicOn] = useState(false);
   const tituloRef = useRef<HTMLHeadingElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const audioStarted = useRef(false);
+
+  // Continúa la canción del video desde el punto exacto del MP3.
+  // Sin argumento arranca en el punto de corte (SONG_CONTINUE).
+  const continuarMusica = useCallback((videoTime = VIDEO_DURATION) => {
+    const audio = audioRef.current;
+    if (!audio || audioStarted.current) return;
+    const destino = Math.min(SONG_OFFSET + videoTime, SONG_OFFSET + VIDEO_DURATION + 0.2);
+    audio.currentTime = destino;
+    audio.volume = MUSIC_VOLUME;
+    void audio
+      .play()
+      .then(() => {
+        audioStarted.current = true;
+        setMusicOn(true);
+      })
+      .catch(() => setMusicOn(false));
+  }, []);
+
+  const alternarMusica = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      if (!audioStarted.current) audio.currentTime = SONG_CONTINUE;
+      audio.volume = MUSIC_VOLUME;
+      void audio
+        .play()
+        .then(() => {
+          audioStarted.current = true;
+          setMusicOn(true);
+        })
+        .catch(() => setMusicOn(false));
+    } else {
+      audio.pause();
+      setMusicOn(false);
+    }
+  }, []);
 
   // Privacidad, idioma y título.
   useEffect(() => {
@@ -836,7 +886,32 @@ export default function CartaOEA({
       setUmbralMounted(true);
       setUmbralVisible(true);
     }
-  }, [reducir]);
+    continuarMusica(VIDEO_DURATION);
+  }, [reducir, continuarMusica]);
+
+  // Si el navegador bloqueó el audio, el primer gesto dentro de la carta lo enciende.
+  useEffect(() => {
+    if (!abierta) return;
+    const gesto = () => {
+      if (!audioStarted.current) continuarMusica(VIDEO_DURATION);
+    };
+    const opts = { passive: true } as const;
+    window.addEventListener('pointerdown', gesto, opts);
+    window.addEventListener('keydown', gesto, opts);
+    window.addEventListener('touchstart', gesto, opts);
+    return () => {
+      window.removeEventListener('pointerdown', gesto);
+      window.removeEventListener('keydown', gesto);
+      window.removeEventListener('touchstart', gesto);
+    };
+  }, [abierta, continuarMusica]);
+
+  useEffect(
+    () => () => {
+      audioRef.current?.pause();
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!abierta) return;
@@ -872,13 +947,15 @@ export default function CartaOEA({
 
   return (
     <div className="relative min-h-[100dvh] overflow-x-hidden bg-[#fafaf7] text-[#141c2e]">
+      <audio ref={audioRef} src={MUSICA} preload="auto" loop />
+
       {gateVisible && (
         <div
-          className={`fixed inset-0 z-50 bg-[#050814] transition-opacity duration-500 ease-out ${
+          className={`fixed inset-0 z-50 bg-black transition-opacity duration-500 ease-out ${
             abierta ? 'pointer-events-none opacity-0' : 'opacity-100'
           }`}
         >
-          <GateOEA onOpen={abrir} reducir={reducir} />
+          <GateOEA onOpen={abrir} onHandoff={continuarMusica} reducir={reducir} />
         </div>
       )}
 
@@ -906,6 +983,9 @@ export default function CartaOEA({
               No es un fallo técnico.
               <span className="mt-1 block text-[#f5d50f]">Es una amenaza a la democracia.</span>
             </p>
+            <p className="mt-5 font-mono text-[9px] font-bold uppercase tracking-[0.3em] text-[#ff8a7a]">
+              El voto se defiende
+            </p>
           </div>
         </div>
       )}
@@ -931,9 +1011,19 @@ export default function CartaOEA({
                   OEA · MISIÓN
                 </span>
               </div>
-              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-pavi-muted">
-                Mesa Directiva
-              </span>
+              <button
+                type="button"
+                onClick={alternarMusica}
+                aria-pressed={musicOn}
+                className="inline-flex h-11 w-11 items-center justify-center border border-pavi-navy/15 bg-white text-pavi-navy transition-colors hover:border-[#b3261e] hover:text-[#b3261e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b3261e]"
+              >
+                {musicOn ? (
+                  <Volume2 className="h-4 w-4" aria-hidden />
+                ) : (
+                  <VolumeX className="h-4 w-4" aria-hidden />
+                )}
+                <span className="sr-only">Música de la invitación</span>
+              </button>
             </div>
           </header>
 
@@ -941,12 +1031,17 @@ export default function CartaOEA({
             aria-labelledby="t-portada"
             className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0b1236] px-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-24 text-white sm:px-8"
           >
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1.5"
+              style={{ background: 'repeating-linear-gradient(90deg, #b3261e 0 24px, #f5d50f 24px 48px)' }}
+            />
             <div
               aria-hidden
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(ellipse at 88% 8%, rgba(31,112,88,.46) 0%, rgba(11,18,54,0) 55%), radial-gradient(ellipse at 0% 100%, rgba(245,213,15,.16) 0%, rgba(11,18,54,0) 50%)',
+                  'radial-gradient(ellipse at 88% 8%, rgba(31,112,88,.36) 0%, rgba(11,18,54,0) 55%), radial-gradient(ellipse at 0% 100%, rgba(179,38,30,.55) 0%, rgba(11,18,54,0) 55%)',
               }}
             />
             <div
@@ -1009,6 +1104,9 @@ export default function CartaOEA({
                     {data.fecha}
                   </span>
                 </p>
+                <p className="mt-4 inline-block -rotate-1 border-2 border-[#b3261e] bg-[#b3261e]/20 px-2.5 py-1 font-mono text-[8.5px] font-black uppercase tracking-[0.16em] text-[#ffb4a8]">
+                  La calle también fiscaliza
+                </p>
               </div>
 
               <dl
@@ -1040,7 +1138,7 @@ export default function CartaOEA({
               <button
                 type="button"
                 onClick={() => irA('amenaza')}
-                className="group inline-flex min-h-[52px] w-full items-center justify-between gap-3 border border-[#f5d50f]/55 bg-[#070d24]/40 px-5 py-3.5 font-mono text-[11px] font-bold tracking-[0.24em] text-white backdrop-blur-sm transition-colors duration-200 hover:border-[#f5d50f] hover:text-[#f5d50f] active:bg-[#070d24]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f] sm:w-auto sm:justify-center sm:gap-3 sm:px-6"
+                className="group inline-flex min-h-[52px] w-full items-center justify-between gap-3 border border-[#f5d50f]/70 bg-[#070d24]/40 px-5 py-3.5 font-mono text-[11px] font-bold tracking-[0.24em] text-white backdrop-blur-sm transition-colors duration-200 hover:bg-[#f5d50f] hover:text-[#0b1236] active:bg-[#f5d50f]/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f] sm:w-auto sm:justify-center sm:gap-3 sm:px-6"
               >
                 VER LA INVITACIÓN
                 <ArrowDown
