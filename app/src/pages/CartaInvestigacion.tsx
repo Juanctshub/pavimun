@@ -212,7 +212,7 @@ function GateTension({
 
         {/* video gigante, desbordando los bordes del móvil */}
         <div className="relative flex flex-1 items-center justify-center overflow-hidden">
-          <div className="relative w-[138%] max-w-[76rem] shrink-0 sm:w-full">
+          <div className="relative aspect-video w-[138%] max-w-[76rem] shrink-0 overflow-hidden sm:w-[min(100%,calc((100svh_-_7rem)*16/9))] sm:max-w-[68rem]">
             <video
               ref={videoRef}
               src={VIDEO}
@@ -258,11 +258,12 @@ function GateTension({
               className="absolute bottom-3 right-[calc(13.77%_+_0.75rem)] h-4 w-4 border-b border-r border-[#9fc7a8]/60 sm:right-3"
             />
 
-            <p className="absolute left-[calc(13.77%_+_1.25rem)] top-4 flex items-center gap-1.5 font-mono text-[9px] tracking-[0.2em] text-[#b6e3c1]/85 sm:left-5">
+            {/* En escritorio la propia cinta ya trae su HUD (CAM 1 · REC); en móvil se recorta y lo ponemos nosotros. */}
+            <p className="absolute left-[calc(13.77%_+_1.25rem)] top-4 flex items-center gap-1.5 font-mono text-[9px] tracking-[0.2em] text-[#b6e3c1]/85 sm:hidden">
               <span className="rec-punto h-1.5 w-1.5 rounded-full bg-[#ff5240]" aria-hidden />
               REC
             </p>
-            <p className="absolute right-[calc(13.77%_+_1.25rem)] top-4 font-mono text-[9px] tracking-[0.18em] text-[#b6e3c1]/75 sm:right-5">
+            <p className="absolute right-[calc(13.77%_+_1.25rem)] top-4 font-mono text-[9px] tracking-[0.18em] text-[#b6e3c1]/75 sm:hidden">
               01·02·1959 · −27 °C
             </p>
             <p className="absolute bottom-4 left-[calc(13.77%_+_1.25rem)] font-mono text-[10px] tabular-nums tracking-[0.18em] text-[#b6e3c1]/80 sm:left-5">
