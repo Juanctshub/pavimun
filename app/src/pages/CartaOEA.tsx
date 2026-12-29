@@ -89,6 +89,7 @@ function GateOEA({
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [tiempo, setTiempo] = useState(0);
+  const [bloqueado, setBloqueado] = useState(false);
   const abiertoRef = useRef(false);
   const handoffRef = useRef(false);
 
@@ -99,6 +100,25 @@ function GateOEA({
     onOpen();
   }, [onOpen]);
 
+  // Primer gesto (o el botón de sonido): desbloquea el audio del video.
+  // Si el relevo al MP3 quedó bloqueado, este gesto también lo enciende.
+  const desbloquearSonido = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (handoffRef.current) {
+      onHandoff(VIDEO_DURATION);
+      return;
+    }
+    if (v.muted) {
+      v.muted = false;
+      v.volume = 1;
+      void v
+        .play()
+        .then(() => setBloqueado(false))
+        .catch(() => undefined);
+    }
+  }, [onHandoff]);
+
   useEffect(() => {
     if (reducir) {
       abrirExpediente();
@@ -107,15 +127,23 @@ function GateOEA({
     const v = videoRef.current;
     if (!v) return;
 
-    // Intentar arrancar con sonido; si el navegador lo bloquea, corre mudo
-    // y el primer toque en cualquier parte lo activa.
+    // Intentar arrancar con sonido. Si el navegador lo bloquea (típico en
+    // celulares al abrir un enlace desde WhatsApp), el video corre mudo,
+    // se muestra un botón de sonido y el primer toque en cualquier parte
+    // también lo activa.
     v.muted = false;
     v.volume = 1;
     v.currentTime = 0;
-    void v.play().catch(() => {
-      v.muted = true;
-      void v.play().catch(() => undefined);
-    });
+    void v
+      .play()
+      .then(() => {
+        setBloqueado(v.muted);
+      })
+      .catch(() => {
+        v.muted = true;
+        setBloqueado(true);
+        void v.play().catch(() => undefined);
+      });
 
     return () => {
       v.pause();
@@ -129,23 +157,10 @@ function GateOEA({
     return () => window.clearTimeout(id);
   }, [reducir, abrirExpediente]);
 
-  // Primer toque en cualquier parte: activa el sonido del video (sin botón).
+  // Primer toque en cualquier parte de la pantalla activa el sonido.
   useEffect(() => {
     if (reducir) return;
-    const activar = () => {
-      const v = videoRef.current;
-      if (!v) return;
-      if (handoffRef.current) {
-        // Si el relevo al MP3 quedó bloqueado por el navegador, este gesto lo enciende.
-        onHandoff(VIDEO_DURATION);
-        return;
-      }
-      if (v.muted) {
-        v.muted = false;
-        v.volume = 1;
-        void v.play().catch(() => undefined);
-      }
-    };
+    const activar = () => desbloquearSonido();
     const opts = { passive: true } as const;
     window.addEventListener('pointerdown', activar, opts);
     window.addEventListener('keydown', activar, opts);
@@ -155,7 +170,7 @@ function GateOEA({
       window.removeEventListener('keydown', activar);
       window.removeEventListener('touchstart', activar);
     };
-  }, [reducir, onHandoff]);
+  }, [reducir, desbloquearSonido]);
 
   const alTiempo = useCallback(() => {
     const v = videoRef.current;
@@ -186,65 +201,92 @@ function GateOEA({
         Cargando la invitación.
       </p>
 
-      {/* póster difuminado de respaldo mientras carga el video */}
+      {/* fondo: póster ampliado y desenfocado */}
       <img
         src={POSTER}
         alt=""
         aria-hidden
-        className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-35 blur-xl"
-      />
-
-      {/* video a pantalla completa, como una proyección de archivo */}
-      <video
-        ref={videoRef}
-        src={VIDEO}
-        poster={POSTER}
-        playsInline
-        preload="auto"
-        controls={false}
-        disablePictureInPicture
-        onTimeUpdate={alTiempo}
-        onEnded={handleEnd}
-        onError={handleEnd}
-        aria-label="Video de archivo: protestas ciudadanas en las calles"
-        className="cinta-inestable absolute inset-0 h-full w-full object-cover"
-      />
-
-      {/* tratamiento de cine viejo: líneas, grano, fuga de luz y viñeta */}
-      <div aria-hidden className="film-lineas pointer-events-none absolute inset-0 opacity-40" />
-      <div aria-hidden className="grano-cinta pointer-events-none absolute inset-0" />
-      <div
-        aria-hidden
-        className="fuga-cinta pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse at 12% 100%, rgba(179,38,30,.38) 0%, rgba(5,5,5,0) 55%), radial-gradient(ellipse at 92% 0%, rgba(245,213,15,.14) 0%, rgba(5,5,5,0) 45%)',
-        }}
+        className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-40 blur-2xl"
       />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse at center, rgba(0,0,0,0) 42%, rgba(0,0,0,.72) 100%), linear-gradient(180deg, rgba(0,0,0,.48) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 74%, rgba(0,0,0,.62) 100%)',
+            'radial-gradient(ellipse at 50% 45%, rgba(179,38,30,.26) 0%, rgba(0,0,0,.90) 74%)',
         }}
       />
+      <div aria-hidden className="film-lineas pointer-events-none absolute inset-0 opacity-35" />
 
-      {/* marca mínima */}
-      <div className="absolute left-5 top-5 z-20 flex items-center gap-2.5 sm:left-7 sm:top-6">
-        <img src="/brand/pavimun-mark-yellow-512.webp" alt="PAVIMUN" className="h-6 w-auto" />
-        <span className="font-mono text-[9px] font-bold tracking-[0.26em] text-white/60">
-          PAVIMUN
-        </span>
-      </div>
+      <div className="relative flex h-full flex-col">
+        {/* marca */}
+        <div className="relative z-20 flex w-full items-center justify-between px-5 pt-6 sm:px-7">
+          <div className="flex items-center gap-2.5">
+            <img src="/brand/pavimun-mark-yellow-512.webp" alt="PAVIMUN" className="h-7 w-auto" />
+            <span className="font-mono text-[10px] font-bold tracking-[0.26em] text-white/65">
+              PAVIMUN
+            </span>
+          </div>
+        </div>
 
-      {/* única interfaz: línea de avance de la cinta */}
-      <div className="absolute inset-x-0 bottom-0 z-20 px-5 pb-[calc(1.35rem+env(safe-area-inset-bottom))] sm:px-7">
-        <div className="h-[2px] w-full overflow-hidden bg-white/15">
-          <div
-            className="h-full bg-[#f5d50f] transition-[width] duration-150 ease-linear"
-            style={{ width: `${progreso}%` }}
-          />
+        {/* video centrado, más grande que la pantalla en móvil para que llene los bordes */}
+        <div className="relative flex flex-1 items-center justify-center overflow-hidden">
+          <div className="relative aspect-video w-[150%] max-w-none shrink-0 overflow-hidden shadow-[0_0_120px_rgba(0,0,0,.9)] ring-1 ring-white/10 sm:w-[min(100%,calc((100svh_-_6.5rem)*16/9))] sm:max-w-[70rem]">
+            <video
+              ref={videoRef}
+              src={VIDEO}
+              poster={POSTER}
+              playsInline
+              preload="auto"
+              controls={false}
+              disablePictureInPicture
+              onTimeUpdate={alTiempo}
+              onEnded={handleEnd}
+              onError={handleEnd}
+              aria-label="Video de archivo: protestas ciudadanas en las calles"
+              className="cinta-inestable absolute inset-0 h-full w-full object-cover"
+            />
+            <div aria-hidden className="film-lineas pointer-events-none absolute inset-0 opacity-45" />
+            <div aria-hidden className="grano-cinta pointer-events-none absolute inset-0" />
+            <div
+              aria-hidden
+              className="fuga-cinta pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse at 12% 100%, rgba(179,38,30,.42) 0%, rgba(5,5,5,0) 55%), radial-gradient(ellipse at 92% 0%, rgba(245,213,15,.14) 0%, rgba(5,5,5,0) 45%)',
+              }}
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse at center, rgba(0,0,0,0) 42%, rgba(0,0,0,.72) 100%)',
+              }}
+            />
+          </div>
+        </div>
+
+        {/* aviso de sonido solo si el navegador bloqueó el autoplay con audio + progreso */}
+        <div className="relative z-20 px-5 pb-[calc(1.35rem+env(safe-area-inset-bottom))] sm:px-7">
+          {bloqueado && (
+            <div className="mb-4 flex justify-center">
+              <button
+                type="button"
+                onClick={desbloquearSonido}
+                className="inline-flex min-h-11 items-center gap-2 border-2 border-[#101322] bg-[#f5d50f] px-4 py-2.5 font-mono text-[10px] font-black uppercase tracking-[0.18em] text-[#101322] shadow-[4px_4px_0_#c1121f] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#c1121f] active:translate-y-0 active:shadow-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <VolumeX className="h-4 w-4" aria-hidden />
+                Activar sonido
+              </button>
+            </div>
+          )}
+          <div className="h-[3px] w-full overflow-hidden bg-white/15">
+            <div
+              className="h-full bg-[#f5d50f] transition-[width] duration-150 ease-linear"
+              style={{ width: `${progreso}%` }}
+            />
+          </div>
         </div>
       </div>
     </div>
