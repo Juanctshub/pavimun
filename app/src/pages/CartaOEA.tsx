@@ -30,14 +30,6 @@ const SONG_OFFSET = 18.0735;
 const SONG_CONTINUE = SONG_OFFSET + VIDEO_DURATION;
 const MUSIC_VOLUME = 0.85;
 
-const LINEAS_VIDEO = [
-  { desde: 0, texto: 'El pueblo toma la calle.' },
-  { desde: 8, texto: 'La desinformación también moviliza.' },
-  { desde: 17, texto: 'Observar no basta: hay que defender el voto.' },
-  { desde: 27, texto: 'Cuando la institución falla, la ciudadanía responde.' },
-  { desde: 36, texto: 'Acta en verificación…' },
-] as const;
-
 const FIRMAS = [
   { nombre: 'Oriana Bernal', cargo: 'Secretaria General', img: `${BASE}/firma-oriana.webp` },
   { nombre: 'Samuel Agreda', cargo: 'Secretario Académico', img: `${BASE}/firma-samuel.webp` },
@@ -89,13 +81,6 @@ function Boleta({ className = '' }: { className?: string }) {
 
 // ---------------------------------------------------------------- arranque
 
-/**
- * Pantalla de carga: video de protesta con su audio original.
- * 0,6 s antes de que termine el clip, la canción toma el relevo desde el
- * mismo punto del MP3 (handoff) para que no se corte.
- * Si el navegador bloquea el autoplay con sonido, el primer toque en
- * cualquier parte lo activa (sin mostrar botón).
- */
 function GateOEA({
   onOpen,
   onHandoff,
@@ -196,104 +181,78 @@ function GateOEA({
     abrirExpediente();
   }, [onHandoff, abrirExpediente]);
 
-  const lineaIdx = LINEAS_VIDEO.reduce((acc, l, i) => (tiempo >= l.desde ? i : acc), 0);
+  const progreso = Math.min(100, Math.max(0, (tiempo / VIDEO_DURATION) * 100));
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-black text-[#f1ead9]" aria-busy="true">
+    <div className="fixed inset-0 z-50 overflow-hidden bg-[#050505]" aria-busy="true">
       <p role="status" className="sr-only">
         Cargando la invitación.
       </p>
 
+      {/* póster difuminado de respaldo mientras carga el video */}
       <img
         src={POSTER}
         alt=""
         aria-hidden
-        className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-30 blur-2xl"
+        className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-35 blur-xl"
+      />
+
+      {/* video a pantalla completa, como una proyección de archivo */}
+      <video
+        ref={videoRef}
+        src={VIDEO}
+        poster={POSTER}
+        playsInline
+        preload="auto"
+        controls={false}
+        disablePictureInPicture
+        onTimeUpdate={alTiempo}
+        onEnded={handleEnd}
+        onError={handleEnd}
+        aria-label="Video de archivo: protestas ciudadanas en las calles"
+        className="cinta-inestable absolute inset-0 h-full w-full object-cover"
+      />
+
+      {/* tratamiento de cine viejo: líneas, grano, fuga de luz y viñeta */}
+      <div aria-hidden className="film-lineas pointer-events-none absolute inset-0 opacity-40" />
+      <div aria-hidden className="grano-cinta pointer-events-none absolute inset-0" />
+      <div
+        aria-hidden
+        className="fuga-cinta pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse at 12% 100%, rgba(179,38,30,.38) 0%, rgba(5,5,5,0) 55%), radial-gradient(ellipse at 92% 0%, rgba(245,213,15,.14) 0%, rgba(5,5,5,0) 45%)',
+        }}
       />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse at 50% 42%, rgba(179,38,30,.30) 0%, rgba(0,0,0,.92) 72%)',
+            'radial-gradient(ellipse at center, rgba(0,0,0,0) 42%, rgba(0,0,0,.72) 100%), linear-gradient(180deg, rgba(0,0,0,.48) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 74%, rgba(0,0,0,.62) 100%)',
         }}
       />
-      <div aria-hidden className="film-lineas pointer-events-none absolute inset-0 opacity-40" />
 
-      <div className="relative flex h-full flex-col">
-        <div className="mx-auto flex w-full max-w-[56rem] items-center justify-between gap-3 px-5 pt-6">
-          <div className="flex items-center gap-2.5">
-            <img src="/brand/pavimun-mark-yellow-512.webp" alt="PAVIMUN" className="h-5 w-auto" />
-            <span className="whitespace-nowrap font-mono text-[9px] font-bold tracking-[0.22em] text-white/55">
-              PAVIMUN II EDICIÓN
-              <span className="hidden sm:inline"> · OEA</span>
-            </span>
-          </div>
-          <p className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[9px] font-bold tracking-[0.2em] text-[#ff8a7a]">
-            <span className="rec-punto h-1.5 w-1.5 rounded-full bg-[#ff5240]" aria-hidden />
-            EN VIVO · OEA
-          </p>
-        </div>
+      {/* marca mínima */}
+      <div className="absolute left-5 top-5 z-20 flex items-center gap-2.5 sm:left-7 sm:top-6">
+        <img src="/brand/pavimun-mark-yellow-512.webp" alt="PAVIMUN" className="h-6 w-auto" />
+        <span className="font-mono text-[9px] font-bold tracking-[0.26em] text-white/60">
+          PAVIMUN
+        </span>
+      </div>
 
-        <div className="relative flex flex-1 items-center justify-center overflow-hidden">
-          <div className="relative aspect-video w-[138%] max-w-[76rem] shrink-0 overflow-hidden sm:w-[min(100%,calc((100svh_-_7rem)*16/9))] sm:max-w-[68rem]">
-            <video
-              ref={videoRef}
-              src={VIDEO}
-              poster={POSTER}
-              playsInline
-              preload="auto"
-              controls={false}
-              disablePictureInPicture
-              onTimeUpdate={alTiempo}
-              onEnded={handleEnd}
-              onError={handleEnd}
-              aria-label="Video de archivo: protestas ciudadanas en las calles"
-              className="cinta-inestable block aspect-video w-full bg-black object-cover"
-            />
-            <div
-              aria-hidden
-              className="film-lineas pointer-events-none absolute inset-0 opacity-45"
-            />
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'radial-gradient(ellipse at center, rgba(0,0,0,0) 38%, rgba(0,0,0,.72) 100%), linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 70%, rgba(0,0,0,.55) 100%)',
-              }}
-            />
-            <span aria-hidden className="absolute left-[calc(13.77%_+_0.75rem)] top-3 h-4 w-4 border-l border-t border-[#f5d50f]/70 sm:left-3" />
-            <span aria-hidden className="absolute right-[calc(13.77%_+_0.75rem)] top-3 h-4 w-4 border-r border-t border-[#f5d50f]/70 sm:right-3" />
-            <span aria-hidden className="absolute bottom-3 left-[calc(13.77%_+_0.75rem)] h-4 w-4 border-b border-l border-[#f5d50f]/70 sm:left-3" />
-            <span aria-hidden className="absolute bottom-3 right-[calc(13.77%_+_0.75rem)] h-4 w-4 border-b border-r border-[#f5d50f]/70 sm:right-3" />
-
-            <p className="absolute left-[calc(13.77%_+_1.25rem)] top-4 flex items-center gap-1.5 font-mono text-[9px] font-bold tracking-[0.2em] text-white/80 sm:left-5 sm:hidden">
-              <span className="rec-punto h-1.5 w-1.5 rounded-full bg-[#ff5240]" aria-hidden />
-              EN DIRECTO
-            </p>
-            <p className="absolute right-[calc(13.77%_+_1.25rem)] top-4 font-mono text-[9px] font-bold tracking-[0.18em] text-white/70 sm:right-5">
-              ARCHIVO · LA CALLE
-            </p>
-          </div>
-        </div>
-
-        {/* Frases que acompañan la protesta */}
-        <div className="relative z-10 mx-auto w-full max-w-[42rem] px-6 pb-[calc(1.6rem+env(safe-area-inset-bottom))] text-center">
-          <p
-            key={lineaIdx}
-            className="linea-cinta mx-auto max-w-[24ch] text-[clamp(1.15rem,5vw,1.7rem)] font-black uppercase leading-[1.08] tracking-[-0.01em] text-white [text-wrap:balance]"
-          >
-            <span className="text-[#f5d50f]">›</span> {LINEAS_VIDEO[lineaIdx].texto}
-          </p>
-          <p className="mt-3 font-mono text-[9px] font-bold uppercase tracking-[0.24em] text-[#ff8a7a]/80">
-            El voto se defiende
-          </p>
+      {/* única interfaz: línea de avance de la cinta */}
+      <div className="absolute inset-x-0 bottom-0 z-20 px-5 pb-[calc(1.35rem+env(safe-area-inset-bottom))] sm:px-7">
+        <div className="h-[2px] w-full overflow-hidden bg-white/15">
+          <div
+            className="h-full bg-[#f5d50f] transition-[width] duration-150 ease-linear"
+            style={{ width: `${progreso}%` }}
+          />
         </div>
       </div>
     </div>
   );
-  }
+}
 
 // ---------------------------------------------------------------- secciones
 
