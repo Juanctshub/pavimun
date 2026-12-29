@@ -22,6 +22,7 @@ import {
 import { INVITACIONES_POR_HASH, type Invitacion } from '../data/invitaciones';
 import { setMediaSessionMetadata } from '../lib/mediaSession';
 import CartaInvestigacion from './CartaInvestigacion';
+import CartaOEA from './CartaOEA';
 
 const BASE = '/invitaciones/bis';
 /** La música entra ~3 s antes del primer coro (0:56,8). */
@@ -1353,6 +1354,9 @@ export default function CartaInvitacion() {
 
   if (data?.comiteCodigo === 'INV') {
     return <CartaInvestigacion data={data} reducir={reducir} />;
+  }
+  if (data?.comiteCodigo === 'OEA') {
+    return <CartaOEA data={data} reducir={reducir} />;
   }
   return <CartaBis />;
 }

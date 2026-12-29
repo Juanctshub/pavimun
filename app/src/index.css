@@ -424,6 +424,55 @@
   animation: fotoKen 26s ease-in-out infinite alternate;
 }
 
+/* ========== CARTA OEA (acta de escrutinio) ========== */
+@keyframes oeaSello {
+  0% {
+    opacity: 0;
+    transform: rotate(-7deg) scale(1.5);
+  }
+
+  60% {
+    opacity: 0.95;
+    transform: rotate(-7deg) scale(0.96);
+  }
+
+  100% {
+    opacity: 0.92;
+    transform: rotate(-7deg) scale(1);
+  }
+}
+
+.oea-sello {
+  animation: oeaSello 0.28s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+}
+
+@keyframes oeaGlitch {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  20% {
+    transform: translate(-2px, 1px);
+  }
+
+  40% {
+    transform: translate(2px, -1px);
+  }
+
+  60% {
+    transform: translate(-1px, 1px);
+  }
+
+  80% {
+    transform: translate(1px, -1px);
+  }
+}
+
+.oea-glitch {
+  animation: oeaGlitch 0.32s steps(2, end) 2;
+}
+
 /* ========== KEYFRAME ANIMATIONS ========== */
 @keyframes fadeInUp {
   from {
@@ -691,7 +740,9 @@
     .cinta-inestable,
     .linea-cinta,
     .umbral-texto,
-    .foto-inquieta {
+    .foto-inquieta,
+    .oea-sello,
+    .oea-glitch {
       animation: none !important;
     }
     .umbral-texto {
