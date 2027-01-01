@@ -21,7 +21,6 @@ export const EDITION_DATE_LINE = '2, 3 y 4 de abril de 2027 · Barquisimeto';
 /** Secciones principales de la II Edición (navbar y menú móvil). */
 export const SECTION_NAV = [
   { path: '/', label: 'Inicio' },
-  { path: '/comites', label: 'Comités' },
   { path: '/cronograma', label: 'Cronograma' },
   { path: '/reglamentos', label: 'Reglamentos' },
   { path: '/galeria', label: 'Galería' },
@@ -44,7 +43,6 @@ export const MUSIC_OFF_ROUTES: readonly string[] = ['/banco'];
 /** Título propio por ruta (PageMeta). La portada ya viene en index.html. */
 export const ROUTE_TITLES: Record<string, string> = {
   '/': 'PAVIMUN II Edición · Colegio Pablo VI',
-  '/comites': 'Comités',
   '/cronograma': 'Cronograma',
   '/reglamentos': 'Reglamentos y documentos',
   '/galeria': 'Galería',
