@@ -50,6 +50,16 @@ const EJES = [
   },
 ] as const;
 
+/** true solo cuando el navegador declara que permite autoplay con sonido. */
+function autoplayConSonidoPermitido(): boolean {
+  try {
+    const nav = navigator as Navigator & { getAutoplayPolicy?: (type: string) => string };
+    return nav.getAutoplayPolicy?.('mediaelement') === 'allowed';
+  } catch {
+    return false;
+  }
+}
+
 // ---------------------------------------------------------------- gráficos
 
 /** Boleta decorativa, sin imágenes externas. */
@@ -88,10 +98,11 @@ function GateOEA({
   reducir: boolean;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [tiempo, setTiempo] = useState(0);
-  const [bloqueado, setBloqueado] = useState(false);
+  const progresoRef = useRef<HTMLDivElement>(null);
+  const [silencio, setSilencio] = useState(() => !autoplayConSonidoPermitido());
   const abiertoRef = useRef(false);
   const handoffRef = useRef(false);
+  const desbloqueadoRef = useRef(false);
 
   const abrirExpediente = useCallback(() => {
     if (abiertoRef.current) return;
@@ -100,8 +111,7 @@ function GateOEA({
     onOpen();
   }, [onOpen]);
 
-  // Primer gesto (o el botón de sonido): desbloquea el audio del video.
-  // Si el relevo al MP3 quedó bloqueado, este gesto también lo enciende.
+  // Primer gesto en cualquier parte: enciende el sonido del video (sin botón ni aviso).
   const desbloquearSonido = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
@@ -109,16 +119,18 @@ function GateOEA({
       onHandoff(VIDEO_DURATION);
       return;
     }
-    if (v.muted) {
+    if (!desbloqueadoRef.current) {
+      desbloqueadoRef.current = true;
       v.muted = false;
       v.volume = 1;
-      void v
-        .play()
-        .then(() => setBloqueado(false))
-        .catch(() => undefined);
+      setSilencio(false);
+      void v.play().catch(() => undefined);
     }
   }, [onHandoff]);
 
+  // Arranque fiable en celular: autoplay silenciado (siempre permitido) y listo.
+  // Solo intenta sonar desde el inicio si el navegador declara que lo permite;
+  // si no, el primer toque lo activa sin mostrar botón.
   useEffect(() => {
     if (reducir) {
       abrirExpediente();
@@ -126,25 +138,17 @@ function GateOEA({
     }
     const v = videoRef.current;
     if (!v) return;
-
-    // Intentar arrancar con sonido. Si el navegador lo bloquea (típico en
-    // celulares al abrir un enlace desde WhatsApp), el video corre mudo,
-    // se muestra un botón de sonido y el primer toque en cualquier parte
-    // también lo activa.
-    v.muted = false;
+    const puedeSonar = autoplayConSonidoPermitido();
+    v.muted = !puedeSonar;
+    if (puedeSonar) desbloqueadoRef.current = true;
     v.volume = 1;
     v.currentTime = 0;
-    void v
-      .play()
-      .then(() => {
-        setBloqueado(v.muted);
-      })
-      .catch(() => {
-        v.muted = true;
-        setBloqueado(true);
-        void v.play().catch(() => undefined);
-      });
-
+    void v.play().catch(() => {
+      v.muted = true;
+      setSilencio(true);
+      desbloqueadoRef.current = false;
+      void v.play().catch(() => undefined);
+    });
     return () => {
       v.pause();
     };
@@ -157,31 +161,38 @@ function GateOEA({
     return () => window.clearTimeout(id);
   }, [reducir, abrirExpediente]);
 
-  // Primer toque en cualquier parte de la pantalla activa el sonido.
+  // Cualquier toque, tecla o clic activa el sonido.
   useEffect(() => {
     if (reducir) return;
     const activar = () => desbloquearSonido();
     const opts = { passive: true } as const;
     window.addEventListener('pointerdown', activar, opts);
-    window.addEventListener('keydown', activar, opts);
     window.addEventListener('touchstart', activar, opts);
+    window.addEventListener('touchend', activar, opts);
+    window.addEventListener('click', activar, opts);
+    window.addEventListener('keydown', activar, opts);
     return () => {
       window.removeEventListener('pointerdown', activar);
-      window.removeEventListener('keydown', activar);
       window.removeEventListener('touchstart', activar);
+      window.removeEventListener('touchend', activar);
+      window.removeEventListener('click', activar);
+      window.removeEventListener('keydown', activar);
     };
   }, [reducir, desbloquearSonido]);
 
   const alTiempo = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
-    setTiempo(v.currentTime);
+    if (progresoRef.current && Number.isFinite(v.duration) && v.duration > 0) {
+      progresoRef.current.style.width = `${Math.min(100, (v.currentTime / v.duration) * 100)}%`;
+    }
     // Handoff: 0,6 s antes del final, el MP3 sigue la canción desde el punto exacto
     // y silenciamos el video para que no se solapen.
     if (!handoffRef.current && Number.isFinite(v.duration) && v.duration - v.currentTime <= 0.6) {
       handoffRef.current = true;
       onHandoff(v.currentTime);
       v.muted = true;
+      setSilencio(true);
     }
   }, [onHandoff]);
 
@@ -190,10 +201,14 @@ function GateOEA({
       handoffRef.current = true;
       onHandoff(VIDEO_DURATION);
     }
+    if (progresoRef.current) progresoRef.current.style.width = '100%';
     abrirExpediente();
   }, [onHandoff, abrirExpediente]);
 
-  const progreso = Math.min(100, Math.max(0, (tiempo / VIDEO_DURATION) * 100));
+  const reintentarPlay = useCallback(() => {
+    const v = videoRef.current;
+    if (v && v.paused) void v.play().catch(() => undefined);
+  }, []);
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-[#050505]" aria-busy="true">
@@ -236,10 +251,14 @@ function GateOEA({
               ref={videoRef}
               src={VIDEO}
               poster={POSTER}
+              muted={silencio}
+              autoPlay={!reducir}
               playsInline
               preload="auto"
               controls={false}
               disablePictureInPicture
+              onLoadedData={reintentarPlay}
+              onCanPlay={reintentarPlay}
               onTimeUpdate={alTiempo}
               onEnded={handleEnd}
               onError={handleEnd}
@@ -267,24 +286,12 @@ function GateOEA({
           </div>
         </div>
 
-        {/* aviso de sonido solo si el navegador bloqueó el autoplay con audio + progreso */}
+        {/* línea de progreso */}
         <div className="relative z-20 px-5 pb-[calc(1.35rem+env(safe-area-inset-bottom))] sm:px-7">
-          {bloqueado && (
-            <div className="mb-4 flex justify-center">
-              <button
-                type="button"
-                onClick={desbloquearSonido}
-                className="inline-flex min-h-11 items-center gap-2 border-2 border-[#101322] bg-[#f5d50f] px-4 py-2.5 font-mono text-[10px] font-black uppercase tracking-[0.18em] text-[#101322] shadow-[4px_4px_0_#c1121f] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#c1121f] active:translate-y-0 active:shadow-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                <VolumeX className="h-4 w-4" aria-hidden />
-                Activar sonido
-              </button>
-            </div>
-          )}
           <div className="h-[3px] w-full overflow-hidden bg-white/15">
             <div
-              className="h-full bg-[#f5d50f] transition-[width] duration-150 ease-linear"
-              style={{ width: `${progreso}%` }}
+              ref={progresoRef}
+              className="h-full w-0 bg-[#f5d50f] transition-[width] duration-150 ease-linear"
             />
           </div>
         </div>

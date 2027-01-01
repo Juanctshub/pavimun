@@ -517,6 +517,19 @@
   animation: fugaCinta 3.8s ease-in-out infinite alternate;
 }
 
+/* En celular priorizamos que el video reproduzca fluido: capas estáticas y sin glitch. */
+@media (max-width: 640px) {
+  .cinta-inestable,
+  .grano-cinta,
+  .fuga-cinta {
+    animation: none !important;
+  }
+
+  .grano-cinta {
+    opacity: 0.10;
+  }
+}
+
 /* Papel con grano de imprenta para las secciones claras de OEA */
 .oea-paper {
   position: relative;
