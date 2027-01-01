@@ -19,8 +19,8 @@ const BASE = '/invitaciones/oea';
 const VIDEO = `${BASE}/oea-protesta.mp4`;
 const POSTER = `${BASE}/oea-protesta-poster.jpg`;
 const MUSICA = `${BASE}/they-dont-care-about-us.mp3`;
-/** Duración exacta del clip de protesta. */
-const VIDEO_DURATION = 43.333333;
+/** Duración del montaje recortado de la protesta. */
+const VIDEO_DURATION = 14.211;
 /** En el MP3, la canción del video empieza en 18,0735 s (medido por correlación). */
 const SONG_OFFSET = 18.0735;
 /** Punto del MP3 donde continúa la canción al cortarse el video. */
@@ -157,7 +157,7 @@ function GateOEA({
   // Red de seguridad: si la cinta no carga o no arranca, se abre igual.
   useEffect(() => {
     if (reducir) return;
-    const id = window.setTimeout(abrirExpediente, 48000);
+    const id = window.setTimeout(abrirExpediente, 22000);
     return () => window.clearTimeout(id);
   }, [reducir, abrirExpediente]);
 
