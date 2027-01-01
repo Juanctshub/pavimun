@@ -25,6 +25,10 @@ import CartaInvestigacion from './CartaInvestigacion';
 import CartaOEA from './CartaOEA';
 
 const BASE = '/invitaciones/bis';
+const LOGO_WS = `${BASE}/wall-street-claro.webp`;
+const LOGO_WS_TINTA = `${BASE}/wall-street.webp`;
+const SELLO_EEUU = `${BASE}/sello-eeuu.webp`;
+const LOGO_SEC = `${BASE}/sec.webp`;
 /** La música entra ~3 s antes del primer coro (0:56,8). */
 const MUSIC_START = 53.5;
 const MUSIC_FADE_MS = 4200;
@@ -593,6 +597,7 @@ function Gate({ onDone, reducir }: { onDone: () => void; reducir: boolean }) {
         aria-hidden
       >
         <span>PAVIMUN · II EDICIÓN</span>
+        <img src={LOGO_WS} alt="" className="h-3.5 w-auto opacity-40" />
       </div>
     </div>
   );
@@ -605,11 +610,11 @@ function Motivo({ reducir }: { reducir: boolean }) {
     <section
       id="motivo"
       aria-labelledby="t-motivo"
-      className="relative scroll-mt-16 bg-[#fafaf7] px-5 py-16 sm:px-8 sm:py-24"
+      className="relative scroll-mt-[4.5rem] bg-[#fafaf7] px-5 py-12 sm:px-8 sm:py-24"
     >
-      <div className="mx-auto w-full max-w-[42rem]">
+      <div className="mx-auto w-full max-w-[48rem]">
         <div className="h-[3px] w-full bg-[#f5d50f]" />
-        <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#1a2164]/70">
+        <p className="mt-5 font-mono text-[10px] font-black uppercase tracking-[0.22em] text-[#1a2164]/65 sm:mt-6">
           01 · El motivo
         </p>
         <motion.h2
@@ -620,14 +625,14 @@ function Motivo({ reducir }: { reducir: boolean }) {
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           className="mt-4 text-[clamp(1.9rem,7.6vw,3.1rem)] font-black leading-[1.06] tracking-[-0.03em] text-[#1a2164] [text-wrap:balance]"
         >
-          Usted no va a debatir: va a sostener la sala.
+          Usted no va a debatir: <span className="text-[#1f7058]">va a sostener la sala.</span>
         </motion.h2>
-        <p className="mt-6 text-[15px] leading-[1.8] text-[#3f4652] sm:text-[17px]">
+        <p className="mt-5 text-[15px] leading-[1.8] text-[#3f4652] [text-wrap:pretty] sm:mt-6 sm:text-[17px]">
           No basta con conocer el reglamento. En una sala que se cae, lo que sostiene el debate es
           esto:
         </p>
 
-        <ul className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <ul className="mt-6 grid grid-cols-3 gap-2 sm:gap-2.5">
           {[
             { Icono: Scale, texto: 'Criterio' },
             { Icono: Gavel, texto: 'Imparcialidad' },
@@ -635,15 +640,17 @@ function Motivo({ reducir }: { reducir: boolean }) {
           ].map(({ Icono, texto }) => (
             <li
               key={texto}
-              className="flex items-center gap-3 border border-[#1a2164]/15 bg-white px-4 py-3"
+              className="flex flex-col items-start gap-2 border border-[#1a2164]/12 bg-white px-3 py-3 shadow-[3px_3px_0_rgba(26,33,100,0.06)] sm:flex-row sm:items-center sm:gap-3 sm:px-4"
             >
-              <Icono className="h-4 w-4 shrink-0 text-[#1a2164]" aria-hidden />
-              <span className="text-[13px] font-semibold text-[#141c2e]">{texto}</span>
+              <Icono className="h-4 w-4 shrink-0 text-[#1f7058]" aria-hidden />
+              <span className="text-[12px] font-bold leading-tight text-[#141c2e] sm:text-[13px] sm:font-semibold">
+                {texto}
+              </span>
             </li>
           ))}
         </ul>
 
-        <p className="mt-8 text-[15px] font-bold leading-[1.6] text-[#1f7058] sm:text-[17px]">
+        <p className="mt-6 border-l-[3px] border-[#1f7058] pl-3 text-[15px] font-bold leading-[1.6] text-[#1f7058] sm:mt-8 sm:text-[17px]">
           Por eso pensamos en usted.
         </p>
       </div>
@@ -656,35 +663,111 @@ function Comite({ reducir }: { reducir: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   return (
-    <section aria-labelledby="t-comite" className="relative bg-white px-5 py-16 sm:px-8 sm:py-24">
-      <div className="mx-auto w-full max-w-[42rem]">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#1a2164]/70">
+    <section aria-labelledby="t-comite" className="relative bg-white px-5 py-12 sm:px-8 sm:py-24">
+      <div className="mx-auto w-full max-w-[48rem]">
+        <p className="font-mono text-[10px] font-black uppercase tracking-[0.22em] text-[#1a2164]/65">
           02 · El comité
         </p>
         <h2 id="t-comite" className="mt-4 text-[clamp(1.8rem,7vw,2.8rem)] font-black leading-[1.08] tracking-[-0.03em] text-[#1a2164]">
-          El BIS vuelve a 2008.
+          El BIS vuelve a <span className="text-[#1f7058]">2008.</span>
         </h2>
-        <p className="mt-5 text-[15px] leading-[1.8] text-[#3f4652] sm:text-[17px]">
+        <p className="mt-5 text-[15px] leading-[1.8] text-[#3f4652] [text-wrap:pretty] sm:text-[17px]">
           Quiebras que arrastraron mercados enteros, rescates decididos contra reloj y un tablero
           donde cada decisión mueve millones. Los delegados tendrán que distinguir entre el pánico y
           la estrategia.
         </p>
 
-        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[12px] font-semibold text-[#1a2164]">
+        <ul className="mt-5 flex flex-wrap gap-2 text-[11.5px] font-bold text-[#1a2164]">
           {[
             { Icono: TrendingDown, texto: 'Quiebras' },
             { Icono: LifeBuoy, texto: 'Rescates' },
             { Icono: Activity, texto: 'Pánico' },
           ].map(({ Icono, texto }) => (
-            <li key={texto} className="inline-flex items-center gap-2">
-              <Icono className="h-4 w-4" aria-hidden />
+            <li
+              key={texto}
+              className="inline-flex items-center gap-1.5 border border-[#1a2164]/12 bg-[#fafaf7] px-2.5 py-1.5"
+            >
+              <Icono className="h-3.5 w-3.5" aria-hidden />
               {texto}
             </li>
           ))}
         </ul>
 
-        <figure className="mt-8">
-          <div className="relative overflow-hidden rounded-xl bg-black">
+        {/* Los tres actores de 2008: bolsa, gobierno y regulador */}
+        <div className="mt-7 border-2 border-[#0b1033] bg-[#0b1033] p-4 text-white shadow-[6px_6px_0_#f5d50f] sm:p-5">
+          <div className="flex items-end justify-between gap-3 border-b border-white/15 pb-3">
+            <p className="font-mono text-[9px] font-black uppercase tracking-[0.2em] text-[#f5d50f]">
+              Los actores del colapso
+            </p>
+            <span className="hidden font-serif text-[13px] italic text-white/60 sm:inline">
+              Bolsa · Estado · Regulador
+            </span>
+          </div>
+          <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
+            <li className="flex items-center gap-3 border border-white/10 bg-white/[0.05] px-3 py-2.5 sm:flex-col sm:items-start sm:gap-2.5 sm:px-3.5 sm:py-3.5">
+              <span className="flex h-12 w-20 shrink-0 items-center sm:h-14 sm:w-full">
+                <img
+                  src={LOGO_WS}
+                  alt="Wall Street"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-5 w-auto sm:h-6"
+                />
+              </span>
+              <span>
+                <span className="block text-[11px] font-black uppercase tracking-[0.12em] text-[#f5d50f]">
+                  Wall Street
+                </span>
+                <span className="mt-0.5 block text-[11.5px] leading-snug text-white/75">
+                  Bancos de inversión y bolsa.
+                </span>
+              </span>
+            </li>
+            <li className="flex items-center gap-3 border border-white/10 bg-white/[0.05] px-3 py-2.5 sm:flex-col sm:items-start sm:gap-2.5 sm:px-3.5 sm:py-3.5">
+              <span className="flex h-12 w-20 shrink-0 items-center sm:h-14 sm:w-full">
+                <img
+                  src={SELLO_EEUU}
+                  alt="Escudo de los Estados Unidos"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-11 w-11 object-contain sm:h-12 sm:w-12"
+                />
+              </span>
+              <span>
+                <span className="block text-[11px] font-black uppercase tracking-[0.12em] text-[#f5d50f]">
+                  Gobierno de EE. UU.
+                </span>
+                <span className="mt-0.5 block text-[11.5px] leading-snug text-white/75">
+                  Rescates y liquidez de emergencia.
+                </span>
+              </span>
+            </li>
+            <li className="flex items-center gap-3 border border-white/10 bg-white/[0.05] px-3 py-2.5 sm:flex-col sm:items-start sm:gap-2.5 sm:px-3.5 sm:py-3.5">
+              <span className="flex h-12 w-20 shrink-0 items-center sm:h-14 sm:w-full">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white p-0.5 sm:h-12 sm:w-12">
+                  <img
+                    src={LOGO_SEC}
+                    alt="Comisión de Bolsa y Valores de EE. UU. (SEC)"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-contain"
+                  />
+                </span>
+              </span>
+              <span>
+                <span className="block text-[11px] font-black uppercase tracking-[0.12em] text-[#f5d50f]">
+                  SEC
+                </span>
+                <span className="mt-0.5 block text-[11.5px] leading-snug text-white/75">
+                  Regulador del mercado de valores.
+                </span>
+              </span>
+            </li>
+          </ul>
+        </div>
+
+        <figure className="mt-7 sm:mt-8">
+          <div className="relative overflow-hidden rounded-xl bg-black shadow-[0_18px_40px_rgba(11,16,51,.18)] ring-1 ring-[#1a2164]/10">
             <video
               ref={videoRef}
               src={`${BASE}/crash-2008.mp4`}
@@ -714,7 +797,7 @@ function Comite({ reducir }: { reducir: boolean }) {
               <span className="sr-only">Sonido del archivo</span>
             </button>
           </div>
-          <figcaption className="mt-3 text-[11px] tracking-[0.14em] text-[#5a6475]">
+          <figcaption className="mt-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#5a6475]">
             Archivo · septiembre de 2008
           </figcaption>
         </figure>
@@ -730,81 +813,128 @@ function Invitacion({ data, reducir }: { data: Invitacion; reducir: boolean }) {
   ];
 
   return (
-    <section id="invitacion" aria-labelledby="t-invitacion" className="relative scroll-mt-16 bg-[#fafaf7] px-5 py-16 sm:px-8 sm:py-24">
-      <div className="mx-auto w-full max-w-[42rem]">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#1a2164]/70">
-          03 · La invitación
-        </p>
-        <h2 id="t-invitacion" className="mt-4 text-[clamp(1.8rem,7vw,2.8rem)] font-black leading-[1.08] tracking-[-0.03em] text-[#1a2164]">
-          La invitación.
-        </h2>
-
-        <dl className="mt-6 grid grid-cols-1 gap-px overflow-hidden border border-[#1a2164]/15 bg-[#1a2164]/15 sm:grid-cols-2">
-          {[
-            { Icono: CalendarDays, etiqueta: 'Fecha', valor: data.fecha },
-            { Icono: MapPin, etiqueta: 'Sede', valor: `${data.ciudad} · Colegio Pablo VI` },
-            { Icono: Building2, etiqueta: 'Evento', valor: data.evento },
-            { Icono: Users, etiqueta: 'Comité', valor: `${data.comiteCodigo} · Crisis de 2008` },
-          ].map(({ Icono, etiqueta, valor }) => (
-            <div key={etiqueta} className="flex items-start gap-3 bg-[#fafaf7] px-4 py-3">
-              <Icono className="mt-0.5 h-4 w-4 shrink-0 text-[#1a2164]" aria-hidden />
-              <div>
-                <dt className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1a2164]/70">
-                  {etiqueta}
-                </dt>
-                <dd className="mt-0.5 text-[13px] font-semibold leading-snug text-[#141c2e]">
-                  {valor}
-                </dd>
-              </div>
-            </div>
-          ))}
-        </dl>
-
-        <div className="mt-6 space-y-5 text-[15px] leading-[1.85] text-[#2b3342] hyphens-auto sm:text-[17px]">
-          {parrafos.map((t, i) => (
-            <motion.p
-              key={i}
-              initial={reducir ? false : { opacity: 0, y: 12 }}
-              whileInView={reducir ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.5, delay: i * 0.08 }}
-            >
-              {t}
-            </motion.p>
-          ))}
-        </div>
-
-        <p className="mt-8 font-serif text-[22px] italic leading-snug text-[#1a2164] sm:text-[26px]">
-          Lo esperamos en la mesa.
-        </p>
-
-        <div className="mt-10 grid grid-cols-1 gap-8 border-t border-[#1a2164]/15 pt-8 sm:grid-cols-2 sm:gap-12">
-          {FIRMAS.map((f) => (
-            <div key={f.nombre}>
-              <div className="flex h-14 items-end sm:h-16">
-                {f.img ? (
-                  <img
-                    src={f.img}
-                    alt=""
-                    loading="lazy"
-                    className="h-12 w-auto object-contain object-left sm:h-14"
-                  />
-                ) : (
-                  <span className="block h-px w-28 bg-[#141c2e]/25" aria-hidden />
-                )}
-              </div>
-              <div className="mt-3 border-t border-[#1a2164]/25 pt-3">
-                <p className="text-[14px] font-bold text-[#141c2e] sm:text-[15px]">{f.nombre}</p>
-                <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1a2164]/70">
-                  {f.cargo} · PAVIMUN
+    <section
+      id="invitacion"
+      aria-labelledby="t-invitacion"
+      className="relative scroll-mt-[4.5rem] bg-[#fafaf7] px-4 py-12 sm:px-8 sm:py-24"
+    >
+      <div className="mx-auto w-full max-w-[48rem]">
+        <article className="relative border-2 border-[#1a2164]/15 bg-white p-5 shadow-[6px_6px_0_#f5d50f] sm:p-10">
+          <div className="flex items-center justify-between gap-4 border-b border-[#1a2164]/15 pb-4">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <img
+                src="/brand/pavimun-mark-blue-512.webp"
+                alt="PAVIMUN"
+                className="h-9 w-auto shrink-0 sm:h-10"
+              />
+              <div className="min-w-0">
+                <p className="font-mono text-[8px] font-black uppercase tracking-[0.18em] text-[#1a2164] sm:text-[9px]">
+                  PAVIMUN · Mesa Directiva
                 </p>
-                {!f.img && (
-                  <p className="mt-1 text-[10px] tracking-[0.12em] text-[#5a6475]">Firma en curso</p>
-                )}
+                <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.16em] text-[#5a6475]">
+                  II Edición · Comité BIS
+                </p>
               </div>
             </div>
-          ))}
-        </div>
+            <img
+              src={LOGO_WS_TINTA}
+              alt="Wall Street"
+              loading="lazy"
+              decoding="async"
+              className="h-5 w-auto shrink-0 sm:h-6"
+            />
+          </div>
+
+          <p className="mt-6 font-mono text-[10px] font-black uppercase tracking-[0.22em] text-[#1a2164]/65">
+            03 · La invitación
+          </p>
+          <h2
+            id="t-invitacion"
+            className="mt-3 text-[clamp(1.8rem,7vw,2.8rem)] font-black leading-[1.08] tracking-[-0.03em] text-[#1a2164]"
+          >
+            La invitación.
+          </h2>
+
+          <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden border border-[#1a2164]/15 bg-[#1a2164]/15 sm:mt-6">
+            {[
+              { Icono: CalendarDays, etiqueta: 'Fecha', valor: data.fecha },
+              { Icono: MapPin, etiqueta: 'Sede', valor: `${data.ciudad} · Colegio Pablo VI` },
+              { Icono: Building2, etiqueta: 'Evento', valor: data.evento },
+              { Icono: Users, etiqueta: 'Comité', valor: `${data.comiteCodigo} · Crisis de 2008` },
+            ].map(({ Icono, etiqueta, valor }) => (
+              <div
+                key={etiqueta}
+                className="flex items-start gap-2.5 bg-[#fafaf7] px-3 py-3 sm:gap-3 sm:px-4"
+              >
+                <Icono className="mt-0.5 h-4 w-4 shrink-0 text-[#1f7058]" aria-hidden />
+                <div className="min-w-0">
+                  <dt className="font-mono text-[8.5px] font-black uppercase tracking-[0.14em] text-[#1a2164]/60 sm:text-[9px] sm:tracking-[0.16em]">
+                    {etiqueta}
+                  </dt>
+                  <dd className="mt-1 text-[12.5px] font-bold leading-snug text-[#141c2e] sm:text-[13px]">
+                    {valor}
+                  </dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+
+          <div className="mt-6 space-y-4 text-[14.5px] leading-[1.85] text-[#2b3342] hyphens-auto sm:space-y-5 sm:text-[17px]">
+            <p className="sm:hidden">
+              Es un placer invitarle a formar parte de la Mesa Directiva de PAVIMUN II Edición como{' '}
+              {data.cargo} del comité {data.comiteCodigo}. Quedamos atentos a su respuesta.
+            </p>
+            <div className="hidden space-y-5 sm:block">
+              {parrafos.map((t, i) => (
+                <motion.p
+                  key={i}
+                  initial={reducir ? false : { opacity: 0, y: 12 }}
+                  whileInView={reducir ? undefined : { opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.5, delay: i * 0.08 }}
+                >
+                  {t}
+                </motion.p>
+              ))}
+            </div>
+          </div>
+
+          <p className="mt-7 font-serif text-[22px] italic leading-snug text-[#1a2164] sm:mt-8 sm:text-[26px]">
+            Lo esperamos en la mesa.
+          </p>
+
+          <div className="mt-8 grid grid-cols-2 gap-5 border-t border-[#1a2164]/15 pt-6 sm:gap-12 sm:pt-8">
+            {FIRMAS.map((f) => (
+              <div key={f.nombre}>
+                <div className="flex h-12 items-end sm:h-16">
+                  {f.img ? (
+                    <img
+                      src={f.img}
+                      alt=""
+                      loading="lazy"
+                      className="h-10 w-auto object-contain object-left sm:h-14"
+                    />
+                  ) : (
+                    <span className="block h-px w-28 bg-[#141c2e]/25" aria-hidden />
+                  )}
+                </div>
+                <div className="mt-2.5 border-t border-[#1a2164]/25 pt-2.5 sm:mt-3 sm:pt-3">
+                  <p className="text-[13px] font-bold leading-tight text-[#141c2e] sm:text-[15px]">
+                    {f.nombre}
+                  </p>
+                  <p className="mt-1 font-mono text-[8px] font-bold uppercase leading-relaxed tracking-[0.08em] text-[#1a2164]/65 sm:text-[9.5px] sm:tracking-[0.14em]">
+                    {f.cargo} · PAVIMUN
+                  </p>
+                  {!f.img && (
+                    <p className="mt-1 text-[10px] tracking-[0.12em] text-[#5a6475]">
+                      Firma en curso
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </article>
       </div>
     </section>
   );
@@ -835,7 +965,11 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
   const activo = opciones.find((o) => o.id === abierto);
 
   return (
-    <section id="respuesta" aria-labelledby="t-respuesta" className="relative scroll-mt-16 overflow-hidden bg-[#1a2164] px-5 py-16 text-white sm:px-8 sm:py-24">
+    <section
+      id="respuesta"
+      aria-labelledby="t-respuesta"
+      className="relative scroll-mt-[4.5rem] overflow-hidden bg-[#0b1033] px-5 py-12 text-white sm:px-8 sm:py-24"
+    >
       <video
         src={`${BASE}/crash-2008.mp4`}
         poster={`${BASE}/archivo-1.jpg`}
@@ -847,20 +981,31 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
         aria-hidden
         className="pointer-events-none absolute inset-0 h-full w-full object-cover"
       />
-      {/* Velo negro al 45 % sobre el video de fondo */}
-      <div className="pointer-events-none absolute inset-0 bg-black/45" aria-hidden />
-      <div className="relative mx-auto w-full max-w-[42rem]">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#f5d50f]">
+      {/* Velo azul marino para leer con claridad sobre el video */}
+      <div className="pointer-events-none absolute inset-0 bg-[#0b1033]/62" aria-hidden />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(11,16,51,.45) 0%, rgba(11,16,51,.25) 45%, rgba(11,16,51,.78) 100%)',
+        }}
+        aria-hidden
+      />
+      <div className="relative mx-auto w-full max-w-[48rem]">
+        <p className="font-mono text-[10px] font-black uppercase tracking-[0.22em] text-[#f5d50f]">
           04 · La respuesta
         </p>
-        <h2 id="t-respuesta" className="mt-4 text-[clamp(1.9rem,7.4vw,3rem)] font-black leading-[1.05] tracking-[-0.03em]">
+        <h2
+          id="t-respuesta"
+          className="mt-4 text-[clamp(1.9rem,7.4vw,3rem)] font-black leading-[1.05] tracking-[-0.03em]"
+        >
           ¿Toma el asiento?
         </h2>
-        <p className="mt-4 max-w-md text-[14px] leading-relaxed text-white/80 sm:text-[15px]">
+        <p className="mt-3 max-w-md text-[14px] leading-relaxed text-white/85 [text-wrap:pretty] sm:mt-4 sm:text-[15px]">
           Se abre WhatsApp con el mensaje ya escrito. Solo falta enviarlo.
         </p>
 
-        <div className="mt-8 space-y-3">
+        <div className="mt-7 space-y-3.5 sm:mt-8 sm:space-y-4">
           {opciones.map((o) => (
             <a
               key={o.id}
@@ -869,18 +1014,22 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
               rel="noopener noreferrer"
               aria-describedby={`ayuda-${o.id}`}
               onClick={() => setAbierto(o.id)}
-              className="group flex min-h-[72px] items-center gap-4 border border-white/25 bg-white/[0.04] px-4 py-4 transition-colors duration-200 hover:border-[#f5d50f] hover:bg-white/[0.08] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a2164] sm:px-5"
+              className="group flex min-h-[76px] items-center gap-3 border-2 border-[#0b1033] bg-[#fafaf7] px-3.5 py-3.5 text-[#141c2e] shadow-[4px_4px_0_#f5d50f] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#f5d50f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1033] sm:gap-4 sm:px-5 sm:py-4"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#f5d50f]/50 text-[#f5d50f]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#1a2164] bg-[#f5d50f] text-[#0b1033]">
                 {o.icono}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-bold tracking-tight">{o.titulo}</span>
-                <span className="mt-0.5 block text-[12px] leading-relaxed text-white/80">{o.detalle}</span>
+                <span className="block text-[16px] font-black leading-tight tracking-tight sm:text-[17px]">
+                  {o.titulo}
+                </span>
+                <span className="mt-1 block text-[12px] leading-relaxed text-[#3f4652] sm:text-[12.5px]">
+                  {o.detalle}
+                </span>
                 <span className="sr-only">— se abre WhatsApp en una pestaña nueva</span>
               </span>
               <ChevronRight
-                className="h-4 w-4 shrink-0 text-white/50 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#f5d50f]"
+                className="h-4 w-4 shrink-0 text-[#1a2164]/50 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#1a2164]"
                 aria-hidden
               />
             </a>
@@ -894,7 +1043,7 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
           Abre WhatsApp con el mensaje ya redactado. Si no se abre, escriba al +58 412-293 7583.
         </p>
 
-        <p role="status" className="mt-4 min-h-[2.5rem] text-[12px] leading-relaxed text-white/80">
+        <p role="status" className="mt-4 min-h-[2.5rem] text-[12px] leading-relaxed text-white/85">
           {activo ? (
             <>
               Se abrió WhatsApp con el mensaje escrito. Si no abrió, escriba al{' '}
@@ -909,12 +1058,20 @@ function Decision({ data, reducir }: { data: Invitacion; reducir: boolean }) {
           ) : null}
         </p>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/20 pt-5">
-          <p className="text-[10px] leading-relaxed tracking-[0.16em] text-white/70">
-            {data.evento} · Colegio Pablo VI
-            <br />
-            {data.ciudad}
-          </p>
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/20 pt-5 sm:mt-8">
+          <div className="flex items-center gap-3">
+            <img
+              src="/brand/pavimun-mark-yellow-512.webp"
+              alt=""
+              aria-hidden
+              className="h-8 w-auto shrink-0"
+            />
+            <p className="font-mono text-[9.5px] leading-relaxed tracking-[0.14em] text-white/70">
+              {data.evento} · Colegio Pablo VI
+              <br />
+              {data.ciudad}
+            </p>
+          </div>
           <Link
             to="/"
             className="inline-flex min-h-11 items-center gap-1 px-2 text-[11px] font-semibold tracking-[0.18em] text-white/80 transition-colors hover:text-[#f5d50f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f]"
@@ -1203,19 +1360,34 @@ function CartaBis() {
             Saltar a la invitación
           </a>
 
-          <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#0b1033]/90 backdrop-blur">
-            <div className="mx-auto flex max-w-[42rem] items-center justify-between gap-3 px-5 py-2.5">
-              <div className="flex items-center gap-2.5">
-                <img src={`/brand/pavimun-mark-yellow-512.webp`} alt="PAVIMUN" className="h-6 w-auto" />
-                <span className="text-[9px] font-semibold tracking-[0.24em] text-white/70">
-                  II EDICIÓN
-                </span>
+          <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#0b1033]">
+            <div className="mx-auto flex max-w-[48rem] items-center justify-between gap-2 px-4 py-1.5 sm:gap-3 sm:px-8 sm:py-2.5">
+              <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                <img
+                  src="/brand/pavimun-mark-yellow-512.webp"
+                  alt="PAVIMUN"
+                  className="h-7 w-auto shrink-0"
+                />
+                <span aria-hidden className="h-5 w-px shrink-0 bg-white/20" />
+                <div className="min-w-0 leading-none">
+                  <img
+                    src={LOGO_WS}
+                    alt="Wall Street"
+                    width={670}
+                    height={169}
+                    decoding="async"
+                    className="h-5 w-auto sm:h-6"
+                  />
+                  <span className="mt-1.5 block font-mono text-[8px] font-bold uppercase tracking-[0.18em] text-[#f5d50f] sm:text-[9px] sm:tracking-[0.22em]">
+                    BIS · II Edición
+                  </span>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={alternarMusica}
                 aria-pressed={musicOn}
-                className="inline-flex h-11 w-11 items-center justify-center border border-white/25 bg-black/30 text-white/80 transition-colors hover:border-[#f5d50f] hover:text-[#f5d50f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f]"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-white/25 bg-white/[0.04] text-white/85 transition-colors hover:border-[#f5d50f] hover:text-[#f5d50f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f]"
               >
                 {musicOn ? <Volume2 className="h-4 w-4" aria-hidden /> : <VolumeX className="h-4 w-4" aria-hidden />}
                 <span className="sr-only">Música de la invitación</span>
@@ -1223,7 +1395,7 @@ function CartaBis() {
             </div>
           </header>
 
-          <section aria-labelledby="t-portada" className="relative flex flex-col justify-start overflow-hidden bg-[#0b1033] px-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-24 text-white sm:min-h-[100svh] sm:justify-between sm:px-8">
+          <section aria-labelledby="t-portada" className="relative flex flex-col justify-start overflow-hidden bg-[#0b1033] px-5 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-[5.25rem] text-white sm:min-h-[100svh] sm:justify-between sm:px-8 sm:pb-[calc(2.5rem+env(safe-area-inset-bottom))] sm:pt-24">
             {/* fondo: el video del crash, con velo minimo del color del apartado */}
             <video
               src={`${BASE}/crash-2008.mp4`}
@@ -1255,8 +1427,8 @@ function CartaBis() {
               <div className={`bg-[#efe9d8] p-[7px] shadow-[0_18px_40px_rgba(0,0,0,.55)] ring-1 ring-black/60 ${DECO_PORTADA[0].clase}`}><img src={DECO_PORTADA[0].src} alt="" loading="lazy" className="block w-full object-cover saturate-[0.65]" /></div>
               <div className={`bg-[#efe9d8] p-[7px] shadow-[0_18px_40px_rgba(0,0,0,.55)] ring-1 ring-black/60 ${DECO_PORTADA[1].clase}`}><img src={DECO_PORTADA[1].src} alt="" loading="lazy" className="block w-full object-cover saturate-[0.65]" /></div>
             </div>
-            <div className="relative mx-auto w-full max-w-[42rem]">
-              <p className="carta-reveal flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#f5d50f]">
+            <div className="relative mx-auto w-full max-w-[48rem]">
+              <p className="carta-reveal flex items-center gap-2 font-mono text-[9.5px] font-bold uppercase tracking-[0.24em] text-[#f5d50f]">
                 <Lock className="h-3 w-3" aria-hidden />
                 Invitación privada · Mesa Directiva
               </p>
@@ -1266,28 +1438,30 @@ function CartaBis() {
                 ref={tituloRef}
                 tabIndex={-1}
                 style={{ animationDelay: '0.08s' }}
-                className="carta-reveal mt-6 break-words text-[clamp(2.75rem,12vw,6rem)] font-black leading-[0.94] tracking-[-0.04em] [text-wrap:balance] focus:outline-none"
+                className="carta-reveal mt-5 break-words text-[clamp(3rem,13.5vw,6rem)] font-black leading-[0.9] tracking-[-0.045em] [text-wrap:balance] focus:outline-none sm:mt-6"
               >
                 <span className="sr-only">Invitación privada para {data.nombre}</span>
                 <span className="block" aria-hidden>{primerNombre}</span>
-                <span className="block text-white/70" aria-hidden>{apellido}</span>
+                <span className="block text-[#f5d50f]" aria-hidden>{apellido}</span>
               </h1>
 
               <div
-                className="carta-reveal mt-8 max-w-md border-l-2 border-[#f5d50f]/60 pl-4"
+                className="carta-reveal mt-6 max-w-md border-l-[3px] border-[#f5d50f] pl-4 sm:mt-8"
                 style={{ animationDelay: '0.16s' }}
               >
-                <p className="text-[15px] font-bold text-white sm:text-[16px]">
+                <p className="text-[15px] font-black uppercase leading-snug tracking-wide text-white sm:text-[16px]">
                   {data.cargo} · Comité {data.comiteCodigo}
                 </p>
-                <p className="mt-1 text-[13px] text-white/80">{comite}</p>
-                <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] tracking-[0.14em] text-white/70">
+                <p className="mt-1.5 font-serif text-[17px] italic leading-snug text-[#e8e0cc] sm:text-[19px]">
+                  {comite}
+                </p>
+                <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10.5px] tracking-[0.06em] text-white/75">
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5" aria-hidden />
+                    <MapPin className="h-3.5 w-3.5 text-[#f5d50f]" aria-hidden />
                     {data.ciudad}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <CalendarDays className="h-3.5 w-3.5" aria-hidden />
+                    <CalendarDays className="h-3.5 w-3.5 text-[#f5d50f]" aria-hidden />
                     {data.fecha}
                   </span>
                 </p>
@@ -1297,10 +1471,13 @@ function CartaBis() {
               <div
                 aria-hidden
                 style={{ animationDelay: '0.24s' }}
-                className="carta-reveal mt-10 grid grid-cols-4 gap-2 lg:hidden"
+                className="carta-reveal mt-7 grid grid-cols-4 gap-2 sm:mt-10 sm:gap-3 lg:hidden"
               >
                 {DECO_PORTADA.map((d) => (
-                  <div key={d.src} className={`bg-[#efe9d8] p-[3px] shadow-lg ring-1 ring-black/50 ${d.clase}`}>
+                  <div
+                    key={d.src}
+                    className={`bg-[#efe9d8] p-[3px] shadow-[0_10px_26px_rgba(0,0,0,.5)] ring-1 ring-black/50 ${d.clase}`}
+                  >
                     <img
                       src={d.src}
                       alt=""
@@ -1313,18 +1490,18 @@ function CartaBis() {
             </div>
 
             <div
-              className="carta-reveal relative mx-auto mt-10 flex w-full max-w-[42rem] items-end justify-between gap-4 sm:mt-0"
+              className="carta-reveal relative mx-auto mt-7 flex w-full max-w-[48rem] flex-col gap-3 sm:mt-0 sm:flex-row sm:items-center sm:justify-between"
               style={{ animationDelay: '0.32s' }}
             >
               <button
                 type="button"
                 onClick={() => irA('motivo')}
-                className="group inline-flex min-h-12 items-center gap-2 px-1 text-[11px] font-bold tracking-[0.24em] text-white/80 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f]"
+                className="group inline-flex min-h-[54px] w-full items-center justify-between gap-3 border-2 border-[#0b1033] bg-[#f5d50f] px-5 py-3 font-mono text-[11px] font-black tracking-[0.2em] text-[#0b1033] shadow-[4px_4px_0_#1f7058] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#1f7058] active:translate-x-0 active:translate-y-0 active:shadow-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-auto sm:justify-center sm:px-6"
               >
                 VER LA INVITACIÓN
                 <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
               </button>
-              <p className="text-right text-[10px] leading-relaxed tracking-[0.2em] text-white/70">
+              <p className="hidden text-right text-[10px] leading-relaxed tracking-[0.2em] text-white/70 sm:block">
                 {data.evento}
                 <br />
                 COLEGIO PABLO VI
