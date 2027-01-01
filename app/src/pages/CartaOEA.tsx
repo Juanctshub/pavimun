@@ -19,6 +19,7 @@ const BASE = '/invitaciones/oea';
 const VIDEO = `${BASE}/oea-protesta.mp4`;
 const POSTER = `${BASE}/oea-protesta-poster.jpg`;
 const MUSICA = `${BASE}/they-dont-care-about-us.mp3`;
+const LOGO_OEA = `${BASE}/oea-logo.webp`;
 /** Duración del montaje recortado de la protesta. */
 const VIDEO_DURATION = 14.211;
 /** En el MP3, la canción del video empieza en 18,0735 s (medido por correlación). */
@@ -235,12 +236,25 @@ function GateOEA({
 
       <div className="relative flex h-full flex-col">
         {/* marca */}
-        <div className="relative z-20 flex w-full items-center justify-between px-5 pt-6 sm:px-7">
+        <div className="relative z-20 flex w-full items-center justify-between gap-3 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] sm:px-7 sm:pt-6">
           <div className="flex items-center gap-2.5">
             <img src="/brand/pavimun-mark-yellow-512.webp" alt="PAVIMUN" className="h-7 w-auto" />
             <span className="font-mono text-[10px] font-bold tracking-[0.26em] text-white/65">
               PAVIMUN
             </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-white/55">
+              Comité OEA
+            </span>
+            <img
+              src={LOGO_OEA}
+              alt="OEA"
+              width={512}
+              height={512}
+              decoding="async"
+              className="h-9 w-9 shrink-0 drop-shadow-[0_2px_10px_rgba(0,0,0,.65)]"
+            />
           </div>
         </div>
 
@@ -313,7 +327,7 @@ function Amenaza() {
     <section
       id="amenaza"
       aria-labelledby="t-amenaza"
-      className="oea-paper relative scroll-mt-16 overflow-hidden bg-[#f2ecdf] px-5 py-14 text-[#101322] sm:px-8 sm:py-20 lg:py-24"
+      className="oea-paper relative scroll-mt-[4.5rem] overflow-hidden bg-[#f2ecdf] px-5 py-12 text-[#101322] sm:px-8 sm:py-20 lg:py-24"
     >
       <div className="relative mx-auto w-full max-w-[72rem]">
         <div className="flex items-end justify-between gap-4 border-b-2 border-[#101322] pb-2.5">
@@ -437,7 +451,7 @@ function Comision() {
   return (
     <section
       aria-labelledby="t-comision"
-      className="relative overflow-hidden bg-[#0b0b12] px-5 py-14 text-[#f2ecdf] sm:px-8 sm:py-20 lg:py-24"
+      className="relative overflow-hidden bg-[#0b0b12] px-5 py-12 text-[#f2ecdf] sm:px-8 sm:py-20 lg:py-24"
     >
       <div
         aria-hidden
@@ -566,12 +580,28 @@ function Invitacion({ data }: { data: Invitacion }) {
     <section
       id="invitacion"
       aria-labelledby="t-invitacion"
-      className="oea-paper relative scroll-mt-16 overflow-hidden bg-[#f2ecdf] px-4 py-14 sm:px-8 sm:py-20 lg:py-24"
+      className="oea-paper relative scroll-mt-[4.5rem] overflow-hidden bg-[#f2ecdf] px-4 py-12 sm:px-8 sm:py-20 lg:py-24"
     >
       <div className="relative mx-auto w-full max-w-[48rem]">
         <article className="relative border-2 border-[#101322] bg-[#fbf8f0] p-5 shadow-[6px_6px_0_#101322] sm:p-10 sm:shadow-[9px_9px_0_#101322]">
           <div className="flex flex-col items-center border-b-2 border-[#101322] pb-4 text-center">
-            <img src="/brand/pavimun-mark-blue-512.webp" alt="PAVIMUN" className="h-10 w-auto" />
+            <div className="flex items-center justify-center gap-3">
+              <img
+                src="/brand/pavimun-mark-blue-512.webp"
+                alt="PAVIMUN"
+                className="h-11 w-auto shrink-0"
+              />
+              <span aria-hidden className="h-9 w-px bg-[#101322]/25" />
+              <img
+                src={LOGO_OEA}
+                alt="Organización de los Estados Americanos"
+                width={512}
+                height={512}
+                loading="lazy"
+                decoding="async"
+                className="h-12 w-12 shrink-0 object-contain"
+              />
+            </div>
             <p className="mt-2 font-mono text-[9px] font-black uppercase tracking-[0.22em] text-[#101322]">
               PAVIMUN · Mesa Directiva
             </p>
@@ -698,7 +728,7 @@ function Decision({ data }: { data: Invitacion }) {
     <section
       id="respuesta"
       aria-labelledby="t-respuesta"
-      className="relative scroll-mt-16 overflow-hidden bg-[#101322] px-5 py-14 text-[#f2ecdf] sm:px-8 sm:py-20 lg:py-24"
+      className="relative scroll-mt-[4.5rem] overflow-hidden bg-[#101322] px-5 py-12 text-[#f2ecdf] sm:px-8 sm:py-20 lg:py-24"
     >
       <div
         aria-hidden
@@ -759,25 +789,25 @@ function Decision({ data }: { data: Invitacion }) {
               >
                 <span
                   aria-hidden
-                  className={`flex w-14 shrink-0 items-center justify-center border-r-2 border-[#101322] transition-colors sm:w-16 ${
+                  className={`flex w-12 shrink-0 items-center justify-center border-r-2 border-[#101322] transition-colors sm:w-16 ${
                     marcada
                       ? 'bg-[#c1121f] text-[#fbf8f0]'
                       : 'bg-[#fbf8f0] text-transparent group-hover:text-[#c1121f]'
                   }`}
                 >
                   <span
-                    className={`flex h-7 w-7 items-center justify-center border-2 ${
+                    className={`flex h-6 w-6 items-center justify-center border-2 sm:h-7 sm:w-7 ${
                       marcada ? 'border-[#fbf8f0]' : 'border-[#101322]'
                     }`}
                   >
-                    <Check className="h-4 w-4" aria-hidden />
+                    <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />
                   </span>
                 </span>
-                <span className="min-w-0 flex-1 px-4 py-4 sm:px-5">
+                <span className="min-w-0 flex-1 px-3.5 py-3.5 sm:px-5 sm:py-4">
                   <span className="block font-mono text-[9px] font-black uppercase tracking-[0.16em] text-[#c1121f]">
                     {o.codigo}
                   </span>
-                  <span className="mt-1 block text-[17px] font-black uppercase leading-tight tracking-tight sm:text-[19px]">
+                  <span className="mt-1 block text-[16px] font-black uppercase leading-tight tracking-tight sm:text-[19px]">
                     {o.titulo}
                   </span>
                   <span className="mt-1.5 block text-[12.5px] leading-relaxed text-[#4a453e] sm:hidden">
@@ -788,8 +818,8 @@ function Decision({ data }: { data: Invitacion }) {
                   </span>
                   <span className="sr-only">— se abre WhatsApp en una pestaña nueva</span>
                 </span>
-                <span className="flex shrink-0 items-center pr-4 text-[#101322]/50 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#c1121f]">
-                  <ChevronRight className="h-5 w-5" aria-hidden />
+                <span className="flex shrink-0 items-center pr-3 text-[#101322]/50 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#c1121f] sm:pr-4">
+                  <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
                 </span>
               </a>
             );
@@ -819,11 +849,23 @@ function Decision({ data }: { data: Invitacion }) {
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#f2ecdf]/20 pt-5">
-          <p className="font-mono text-[9.5px] leading-relaxed tracking-[0.14em] text-[#b9b2a2]">
-            {data.evento} · Colegio Pablo VI
-            <br />
-            {data.ciudad}
-          </p>
+          <div className="flex items-center gap-3">
+            <img
+              src={LOGO_OEA}
+              alt=""
+              aria-hidden
+              width={512}
+              height={512}
+              loading="lazy"
+              decoding="async"
+              className="h-10 w-10 shrink-0 object-contain"
+            />
+            <p className="font-mono text-[9.5px] leading-relaxed tracking-[0.14em] text-[#b9b2a2]">
+              {data.evento} · Colegio Pablo VI
+              <br />
+              {data.ciudad}
+            </p>
+          </div>
           <Link
             to="/"
             className="inline-flex min-h-11 items-center gap-1 px-2 text-[11px] font-semibold tracking-[0.18em] text-[#f2ecdf]/85 transition-colors hover:text-[#f5d50f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d50f]"
@@ -1029,6 +1071,15 @@ export default function CartaOEA({
             }}
           />
           <div className="umbral-texto relative">
+            <img
+              src={LOGO_OEA}
+              alt=""
+              aria-hidden
+              width={512}
+              height={512}
+              decoding="async"
+              className="mx-auto mb-5 h-16 w-16 drop-shadow-[0_4px_20px_rgba(0,0,0,.55)] sm:h-20 sm:w-20"
+            />
             <p className="font-mono text-[9px] font-bold tracking-[0.3em] text-[#f5d50f]">
               OEA · PAVIMUN II EDICIÓN
             </p>
@@ -1052,23 +1103,37 @@ export default function CartaOEA({
             Saltar a la invitación
           </a>
 
-          <header className="fixed inset-x-0 top-0 z-40 border-b-2 border-[#101322] bg-[#f2ecdf]/95 backdrop-blur">
-            <div className="mx-auto flex max-w-[72rem] items-center justify-between gap-3 px-5 py-2.5 sm:px-8">
-              <div className="flex items-center gap-3">
-                <img src="/brand/pavimun-mark-blue-512.webp" alt="PAVIMUN" className="h-7 w-auto" />
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#101322]">
-                  II Edición
-                </span>
-                <span aria-hidden className="hidden h-4 w-[2px] bg-[#101322]/25 sm:block" />
-                <span className="hidden font-serif text-[15px] font-bold italic text-[#c1121f] sm:inline">
-                  Comité OEA
-                </span>
+          <header className="fixed inset-x-0 top-0 z-40 border-b-2 border-[#101322] bg-[#f2ecdf]">
+            <div className="mx-auto flex max-w-[72rem] items-center justify-between gap-2 px-4 py-1.5 sm:gap-3 sm:px-8 sm:py-2.5">
+              <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+                <img
+                  src="/brand/pavimun-mark-blue-512.webp"
+                  alt="PAVIMUN"
+                  className="h-7 w-auto shrink-0"
+                />
+                <span aria-hidden className="h-5 w-[2px] shrink-0 bg-[#101322]/25" />
+                <img
+                  src={LOGO_OEA}
+                  alt="OEA"
+                  width={512}
+                  height={512}
+                  decoding="async"
+                  className="h-9 w-9 shrink-0 object-contain sm:h-8 sm:w-8"
+                />
+                <div className="min-w-0 leading-none">
+                  <span className="block truncate text-[10px] font-black uppercase tracking-[0.16em] text-[#101322] sm:text-[10.5px] sm:tracking-[0.2em]">
+                    Comité OEA
+                  </span>
+                  <span className="mt-1 block font-serif text-[13px] font-bold italic leading-none text-[#c1121f] sm:text-[15px]">
+                    II Edición
+                  </span>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={alternarMusica}
                 aria-pressed={musicOn}
-                className="inline-flex h-11 w-11 items-center justify-center border-2 border-[#101322] bg-[#fbf8f0] text-[#101322] shadow-[3px_3px_0_#c1121f] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_#c1121f] active:translate-x-0 active:translate-y-0 active:shadow-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c1121f]"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[#101322] bg-[#fbf8f0] text-[#101322] shadow-[2px_2px_0_#c1121f] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_#c1121f] active:translate-x-0 active:translate-y-0 active:shadow-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c1121f] sm:shadow-[3px_3px_0_#c1121f]"
               >
                 {musicOn ? (
                   <Volume2 className="h-4 w-4" aria-hidden />
@@ -1082,7 +1147,7 @@ export default function CartaOEA({
 
           <section
             aria-labelledby="t-portada"
-            className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0a0f24] px-5 pb-[calc(2.25rem+env(safe-area-inset-bottom))] pt-24 text-[#f2ecdf] sm:px-8 lg:px-12"
+            className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0a0f24] px-5 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-[5.25rem] text-[#f2ecdf] sm:px-8 sm:pb-[calc(2.25rem+env(safe-area-inset-bottom))] sm:pt-24 lg:px-12"
           >
             <div
               aria-hidden
@@ -1095,7 +1160,7 @@ export default function CartaOEA({
             {/* sol rojo con trama de imprenta */}
             <div
               aria-hidden
-              className="pointer-events-none absolute -right-20 bottom-28 h-64 w-64 rounded-full opacity-90 sm:bottom-24 sm:h-80 sm:w-80 lg:right-[7%] lg:top-[15%] lg:bottom-auto lg:h-[30rem] lg:w-[30rem]"
+              className="pointer-events-none absolute -right-16 bottom-16 h-52 w-52 rounded-full opacity-80 sm:bottom-24 sm:h-80 sm:w-80 sm:opacity-90 lg:right-[7%] lg:top-[15%] lg:bottom-auto lg:h-[30rem] lg:w-[30rem]"
               style={{
                 background:
                   'radial-gradient(circle at 46% 42%, #d6202c 0%, #b9151f 58%, #7c0d15 100%)',
@@ -1126,7 +1191,7 @@ export default function CartaOEA({
                   Invitación privada · Mesa Directiva
                 </p>
                 <p
-                  className="carta-reveal mt-6 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#f5d50f]"
+                  className="carta-reveal mt-6 hidden font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#f5d50f] sm:block"
                   style={{ animationDelay: '0.04s' }}
                 >
                   Misión de observación · Comité OEA
@@ -1152,7 +1217,7 @@ export default function CartaOEA({
                 </h1>
 
                 <div
-                  className="carta-reveal mt-8 max-w-xl border-l-[3px] border-[#f5d50f] pl-4"
+                  className="carta-reveal mt-6 max-w-xl border-l-[3px] border-[#f5d50f] pl-4 sm:mt-8"
                   style={{ animationDelay: '0.16s' }}
                 >
                   <p className="text-[15px] font-black uppercase leading-snug tracking-wide text-white sm:text-[17px]">
@@ -1174,11 +1239,37 @@ export default function CartaOEA({
                 </div>
 
                 <blockquote
-                  className="carta-reveal mt-8 max-w-lg border-t border-[#f2ecdf]/20 pt-4 font-serif text-[19px] italic leading-snug text-[#f2ecdf]/90 sm:text-[22px]"
+                  className="carta-reveal mt-6 max-w-lg border-t border-[#f2ecdf]/20 pt-4 font-serif text-[19px] italic leading-snug text-[#f2ecdf]/90 [text-wrap:balance] sm:mt-8 sm:text-[22px]"
                   style={{ animationDelay: '0.22s' }}
                 >
                   “Observar no basta: hay que defender el voto.”
                 </blockquote>
+
+                {/* credencial OEA en móvil y tablet */}
+                <div
+                  className="carta-reveal relative z-10 mt-6 flex items-center gap-3 border-2 border-[#f2ecdf]/20 bg-[#0a0f24] p-3 pr-4 shadow-[0_10px_30px_rgba(0,0,0,.35)] lg:hidden"
+                  style={{ animationDelay: '0.28s' }}
+                >
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#101322] bg-[#fbf8f0] p-0.5 shadow-[3px_3px_0_#c1121f] sm:h-16 sm:w-16">
+                    <img
+                      src={LOGO_OEA}
+                      alt=""
+                      aria-hidden
+                      width={512}
+                      height={512}
+                      decoding="async"
+                      className="h-full w-full object-contain"
+                    />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-mono text-[8.5px] font-black uppercase leading-[1.5] tracking-[0.15em] text-[#f5d50f]">
+                      Organización de los Estados Americanos
+                    </span>
+                    <span className="mt-1 block font-serif text-[16px] font-bold italic leading-tight text-[#f2ecdf] sm:text-[18px]">
+                      Comité OEA · Misión de observación
+                    </span>
+                  </span>
+                </div>
               </div>
 
               {/* collage editorial de escritorio */}
@@ -1192,12 +1283,25 @@ export default function CartaOEA({
                 <span className="absolute bottom-16 right-0 rotate-[3deg] bg-[#f5d50f] px-3 py-2 font-mono text-[10px] font-black uppercase tracking-[0.14em] text-[#101322] shadow-[4px_4px_0_#101322]">
                   2 · 3 · 4 abril 2027
                 </span>
+                <div className="absolute bottom-0 left-0 flex h-36 w-36 -rotate-[7deg] items-center justify-center rounded-full border-[3px] border-[#f2ecdf] bg-[#fbf8f0] p-2 shadow-[8px_8px_0_#f5d50f]">
+                  <img
+                    src={LOGO_OEA}
+                    alt=""
+                    width={512}
+                    height={512}
+                    decoding="async"
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+                <span className="absolute bottom-0 left-[9.5rem] max-w-[9.5rem] -rotate-2 bg-[#fbf8f0] px-2.5 py-2 font-mono text-[8px] font-black uppercase leading-[1.5] tracking-[0.12em] text-[#101322] shadow-[4px_4px_0_#101322]">
+                  Organización de los Estados Americanos
+                </span>
               </div>
             </div>
 
             <div
-              className="carta-reveal relative mx-auto mt-10 w-full max-w-[72rem] sm:mt-8"
-              style={{ animationDelay: '0.3s' }}
+              className="carta-reveal relative mx-auto mt-6 w-full max-w-[72rem] sm:mt-8"
+              style={{ animationDelay: '0.32s' }}
             >
               <button
                 type="button"
